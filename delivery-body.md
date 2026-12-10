@@ -25,7 +25,7 @@ cell = ws.cell(row=row, column=col, value=fen_to_yuan_str(fen)); cell.number_for
 
 ## 实测结果（原始日志在仓库 evidence/，正文数字都能逐字找到）
 
-- `evidence/06-pytest-run1.log` / `run2` / `run3`：干净 clone（代码提交 d7e5780121e9）+ 全新 venv + 全新 schema `cl3085_clean3x`，`pip install -r requirements.txt` → `python -m scripts.migrate ensure` → `python -m pytest tests --no-header --schema-check -rA` **连跑 3 次，3 次都 80 passed、exit 0**（每个日志末行 `EXIT=0`）；`--schema-check` 写 `evidence/06-schema_check.json`：`{"schema": "cl3085_clean3x", "alembic": "cba23b83e202", "match": true}`，不一致即 exit 1。
+- `evidence/06-pytest-run1.log` / `run2` / `run3`：干净 clone（2b8b796a2f2a，代码同 d7e5780121e9）+ 全新 venv + 全新 schema `cl3085_final3x`，`pip install -r requirements.txt` → `python -m scripts.migrate ensure` → `python -m pytest tests --no-header --schema-check -rA` **连跑 3 次，3 次都 80 passed、exit 0**（每个日志末行 `EXIT=0`）；`--schema-check` 写 `evidence/06-schema_check.json`：`{"schema": "cl3085_final3x", "alembic": "cba23b83e202", "match": true}`，不一致即 exit 1。
 - `evidence/07-negative-tests.log`：27 条反例清单（用例名 | 改坏方式 -> 期望红），每个检查先证绿再改坏。
 - `evidence/01-reconcile-sample.log`：虚构 20 行样例跑 CLI，`status=failed checks=4/7`，`unmatched_company` 4 条、`renewal_chain` 3 条、`cross_check` 1 条，其余 4 项 PASS，退出码 3（有 error 级失败）。
 - `evidence/03-ac1-tamper-100fen.log`：改坏前 `source_total_fen=25860050 ledger_total_fen=25860050 delta_fen=0`；第 3 行 `HT-2024-002` 由 880000 分改成 880100 分后 `delta_fen=100`、`passed=False`，问题清单同时有 `row_delta`（行 3，+100）与 `type_delta`（membership，+100）。
