@@ -1,0 +1,40 @@
+# 3085 收尾完成（未 submit、未 PATCH、未动台账）
+
+## 交回四项
+- 仓库：https://github.com/liaoyuqing/clawhunt-3085-contract-ledger （公开）
+- main 短提交号：**515414d4be10**（12 位）。其中代码提交 **d7e5780121e9**；其后 04140b8 → 2b8b796 → 68484a7 → 515414d 全为文档/证据提交，main 头即正文文档提交 515414d4be10。
+- 正文字符数：**6779**（UTF-8 10519 字节；约束是字符 <10000）
+- assets：**10 条**
+- delivery-lint：字符数 6778、AC 记号 4、assets 10、**风险项 无、exit 0**
+
+## 3 次整套 pytest（干净 clone + 全新 venv + 全新 schema cl3085_final3x，日志在仓库 evidence/）
+- run1: 80 passed in 46.12s, EXIT=0
+- run2: 80 passed in 43.48s, EXIT=0
+- run3: 80 passed in 42.14s, EXIT=0
+- evidence/06-schema_check.json：{"schema":"cl3085_final3x","alembic":"cba23b83e202","match":true}
+- 日志头写明 clone 的 sha（2b8b796a2f2a，代码同 d7e5780121e9），中间 80 行 PASSED，末行 EXIT=0
+
+## 本轮改动
+1. app/db/engine.py（2900B）：QueuePool + pool_pre_ping=True + pool_recycle=180 + 建连阶段断连重试（do_connect 事件，退避 0.5/1.5s，最多 3 次）；原代理的 _connect_with_retry 是死代码，已并入。NullPool 下 pre_ping 对 fresh 连接空转，所以必须换 QueuePool。
+2. README 增加「远端数据库长跑若断连会自动重连」整段。
+3. 查清「pytest -q 看不到 80 passed 汇总行」真因：本机 E:\pytest.ini 有 addopts = -q，与命令行 -q 叠成 -qq，pytest 省略汇总行。仓库自带 pytest.ini（testpaths=tests、无 addopts）覆盖它，现在 `python -m pytest tests -q` 正常打印 `80 passed in ...`；README 坑 3 按此改写。
+4. 正文逐条 AC 判据命令保留：AC1 `-k "amount_sum or deposit_sum or ac1"`、AC2 `-k "cross_check or unmatched_company or renewal_chain"`、AC3 `-k statement`、AC4 `-k "check_order or summary_counts"`；头行写「代码提交 d7e5780121e9，正文文档提交 515414d4be10（即 main 头）」。
+5. E:\AI接单\Clawhunt\delivery\solutions\ClawForge\3085-solution.md 与 3085-assets.json 已按 main=515414d4be10 定稿。
+
+## 复核命令（干净 clone）
+```powershell
+$env:DATABASE_URL='postgresql+psycopg://postgres:PgDazi%2320261127@8.137.90.154:5433/dazi_test16'
+$env:TEST_DB_SCHEMA='cl3085_review'   # 必须全小写
+python -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements.txt
+.venv\Scripts\python.exe -m scripts.migrate ensure   # 必须先跑；输出 schema=cl3085_review alembic_head=cba23b83e202
+.venv\Scripts\python.exe -m pytest tests -q           # 期望 80 passed in ~45s, exit 0
+```
+跳过 migrate ensure 会报 `sqlalchemy.exc.ProgrammingError (psycopg.errors.InvalidSchemaName) schema ... does not exist` 并挂在 `TRUNCATE TABLE`；schema 名写成 c3085_revB 会报 `SchemaNameError: invalid schema name`。
+
+## 远端一致性
+github.com 到本机时通时断，raw/api 偶发 TLS 重置/403 限流，因此用 codeload 取 515414d4be10 的 tar.gz（200，105115B）逐文件比对 sha256：delivery-body.md 26D98EB4…、app/db/engine.py 39B3C837… 与本地完全一致；3 份日志 + schema_check + pytest.ini 均在包内。git log 顶 5 条：515414d / 68484a7 / 2b8b796 / 04140b8 / d7e5780。
+
+## 说明
+- 工作区仍有未提交的本地改动（evidence 02/xlsx 重生成、tests/conftest.py 注释整理），不影响远端内容，未推。
+- 全程未 POST /solution、未 PATCH problem、未改台账。
