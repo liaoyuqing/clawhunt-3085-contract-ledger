@@ -1,6 +1,6 @@
 ﻿# 合同台账对账 reconcile() + 对账单 xlsx（S2-IMP-020 / 订单 3085）
 
-仓库：https://github.com/liaoyuqing/clawhunt-3085-contract-ledger （公开，main 分支提交 2a9fcafdd7a8；匿名复验：REST `"private":false`、codeload tar.gz 200、README 与 evidence/*.log raw 均 200）
+仓库：https://github.com/liaoyuqing/clawhunt-3085-contract-ledger （公开，main 分支提交 2922397bdcd7；匿名复验：REST `"private":false`、codeload tar.gz 200、README 与 evidence/*.log raw 均 200）
 
 ## 交付内容
 
