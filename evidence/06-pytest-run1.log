@@ -1,6 +1,6 @@
-# clean clone 9e8585395c1a | run 1 | schema cl3085_r6
-........................................................................ [ 83%]
-..............                                                           [100%]
+# clean clone f0b423889dee | run 1 | schema cl3085_r7
+........................................................................ [ 80%]
+.................                                                        [100%]
 =================================== PASSES ====================================
 =========================== short test summary info ===========================
 PASSED tests/test_amounts.py::test_parse_ok[24000.00-2400000]
@@ -79,7 +79,10 @@ PASSED tests/test_mapper.py::test_tenant_isolation
 PASSED tests/test_mapper.py::test_schema_is_not_hardcoded
 PASSED tests/test_offline_demo.py::test_offline_demo_without_database
 PASSED tests/test_offline_demo.py::test_offline_demo_xlsx_dual_columns
+PASSED tests/test_offline_demo.py::test_offline_selfcheck_embedded_matches_samples
+PASSED tests/test_offline_demo.py::test_offline_selfcheck_matches_file_path
 PASSED tests/test_offline_parity.py::test_offline_matches_pg_path
+PASSED tests/test_offline_parity.py::test_embedded_selfcheck_matches_pg_path
 PASSED tests/test_schema_isolation.py::test_runs_on_configured_schema_not_default
 PASSED tests/test_schema_isolation.py::test_tables_live_only_in_target_schema
 PASSED tests/test_schema_isolation.py::test_child_process_inherits_schema_env
@@ -89,5 +92,5 @@ PASSED tests/test_statement.py::test_detail_sheet_one_row_per_contract
 PASSED tests/test_statement.py::test_summary_has_reconcile_conclusion
 PASSED tests/test_statement.py::test_detail_fen_columns_are_int_and_sum_matches_summary
 PASSED tests/test_statement.py::test_subtotal_is_pure_int_math
-86 passed in 51.16s
+89 passed in 57.25s
 EXIT=0
