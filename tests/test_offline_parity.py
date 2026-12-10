@@ -50,3 +50,18 @@ def test_offline_matches_pg_path(session, org_id, roster, tmp_path):
     pg = mapper.reconcile(session, org_id, batch.id, source_data=data, as_of=AS_OF)
     off = _report(tmp_path)
     assert _normalized(off) == _normalized(pg.to_json())
+
+
+@pytest.mark.use_db
+def test_embedded_selfcheck_matches_pg_path(session, org_id, roster, tmp_path):
+    """正文里贴的单文件脚本（内嵌数据）与 PG 路径必须逐项一致。"""
+    from app.contracts.mapper import ContractLedgerMapper
+    from app.contracts.offline import roster_from_pairs, run_offline_data
+    from scripts.offline_selfcheck import ROSTER, SAMPLE_CSV
+
+    data = SOURCE.read_bytes()
+    mapper = ContractLedgerMapper()
+    batch = mapper.import_source_file(session, org_id, SOURCE.name, data)
+    pg = mapper.reconcile(session, org_id, batch.id, source_data=data, as_of=AS_OF)
+    off = run_offline_data(SAMPLE_CSV, roster_from_pairs(ROSTER), AS_OF, tmp_path)
+    assert _normalized(off) == _normalized(pg.to_json())

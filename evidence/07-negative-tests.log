@@ -32,4 +32,5 @@ test_runs_on_configured_schema_not_default (schema)        | 检查 settings.res
 test_tables_live_only_in_target_schema (schema)            | public 下查 contract__%     -> count=0
 
 # 样例预埋守护（非反例）：test_cross_check_sample_preseeded_both_lists -> 两张清单都非空（雾松 / HT-2024-008）
-# 实测：非默认 schema cl3085_r6（全新 venv）-> 86 passed，见 evidence/06-pytest-run1.log
+# 内嵌样例守护（非反例）：test_offline_selfcheck_embedded_matches_samples -> 内嵌数据与 samples/ 逐字一致
+# 实测：非默认 schema cl3085_r7（全新 venv）-> 89 passed，见 evidence/06-pytest-run1.log

@@ -1,5 +1,5 @@
 {
-  "batch_id": "33908751-7754-4a51-b222-4db4ac79bbe4",
+  "batch_id": "9d2dd037-cefd-4add-b186-b0c26c2d6bd9",
   "org_id": "11111111-1111-4111-8111-111111111111",
   "as_of": "2026-03-15",
   "status": "failed",
@@ -238,7 +238,7 @@
         "active_members": 5,
         "active_members_without_contract": [
           {
-            "company_id": "fa60068b-5f5e-470e-9d30-f8f62b2eba70",
+            "company_id": "a611496b-7280-4953-8437-36e36da8c9b5",
             "name": "雾松商务咨询有限公司",
             "credit_code": "91310000TEST0006XF"
           }
@@ -250,7 +250,7 @@
           "row_no": null,
           "contract_no": null,
           "kind": "active_member_without_contract",
-          "company_id": "fa60068b-5f5e-470e-9d30-f8f62b2eba70",
+          "company_id": "a611496b-7280-4953-8437-36e36da8c9b5",
           "name": "雾松商务咨询有限公司",
           "credit_code": "91310000TEST0006XF"
         }
@@ -523,7 +523,7 @@
             "row_no": null,
             "contract_no": null,
             "kind": "active_member_without_contract",
-            "company_id": "fa60068b-5f5e-470e-9d30-f8f62b2eba70",
+            "company_id": "a611496b-7280-4953-8437-36e36da8c9b5",
             "name": "雾松商务咨询有限公司",
             "credit_code": "91310000TEST0006XF"
           }
@@ -532,7 +532,7 @@
           "active_members": 5,
           "active_members_without_contract": [
             {
-              "company_id": "fa60068b-5f5e-470e-9d30-f8f62b2eba70",
+              "company_id": "a611496b-7280-4953-8437-36e36da8c9b5",
               "name": "雾松商务咨询有限公司",
               "credit_code": "91310000TEST0006XF"
             }

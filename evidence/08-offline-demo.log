@@ -1,6 +1,6 @@
-﻿# 离线自证（不连数据库、不联网；只读 samples/，不设 DATABASE_URL）
-$ python -m scripts.offline_demo --source samples/sample_contract_ledger.csv --roster samples/roster.json --as-of 2026-03-15 --out evidence/out_offline
-offline status=failed checks=4/7 out=evidence/out_offline
+﻿# 离线自证（单文件内嵌样例；不连数据库、不联网；不设 DATABASE_URL）
+$ python scripts/offline_selfcheck.py --out evidence/out_offline
+offline_selfcheck status=failed checks=4/7 out=evidence/out_offline
   contract_count     PASS  issues=0
   amount_sum         PASS  issues=0
   deposit_sum        PASS  issues=0
@@ -9,6 +9,9 @@ offline status=failed checks=4/7 out=evidence/out_offline
   cross_check        FAIL  issues=2
   expiring_soon      PASS  issues=0
 amount_sum source_total_fen=25860050 delta_fen=0
+cross_check active_members_without_contract=1 contracts_not_in_roster=1
 check_keys=['contract_count', 'amount_sum', 'deposit_sum', 'unmatched_company', 'renewal_chain', 'cross_check', 'expiring_soon']
 EXIT=0
 
+# 内嵌样例与 samples/sample_contract_ledger.csv 逐字一致（tests/test_offline_demo.py 断言）；
+# 与 PG 路径逐项一致（tests/test_offline_parity.py 断言）。
