@@ -1,0 +1,19 @@
+# 反例（故意改坏）跑法：每个检查先证绿，再把它改坏，必须变红。
+# 命令：TEST_DB_SCHEMA=<非 public> python -m pytest tests/test_checks.py tests/test_mapper.py -q -k "<用例名>"
+# 下面每条都是 tests/ 里真实存在的用例名，-v 时会出现对应 PASSED；改坏前的绿与改坏后的红都在同一个用例里断言。
+
+tests/test_checks.py::test_row_count_green_then_one_missing_row        绿：20 行对 20 行；坏：台账少 1 行 -> passed=False + status_delta
+tests/test_checks.py::test_amount_sum_exactly_100_fen_tamper           绿：delta=0；坏：+100 分 -> passed=False, delta_fen=100, row_delta+type_delta
+tests/test_checks.py::test_amount_sum_99_fen_and_101_fen_are_also_caught  坏：+99/+101 分同样判失败（不是只有 100 分才拦）
+tests/test_checks.py::test_amount_sum_offsetting_tamper_caught_by_type_subtotal  坏：两行 +100/-100 总额为 0，按类型小计必须报 type_delta
+tests/test_checks.py::test_unparsed_source_amount_fails_even_when_sums_match     坏：源金额解析失败按 0 计入后合计相等，仍必须判失败并列 unparsed_rows
+tests/test_checks.py::test_renewal_chain_self_link                    坏：prev==本身 -> kind=self_link
+tests/test_checks.py::test_renewal_chain_two_node_cycle               坏：A->B->A -> kind=cycle
+tests/test_checks.py::test_renewal_chain_three_node_cycle             坏：A->B->C->A -> kind=cycle
+tests/test_checks.py::test_renewal_chain_dangling                     坏：prev 指向不存在的编号 -> kind=dangling
+tests/test_checks.py::test_company_name_and_code_disagree_is_not_guessed  坏：名称命中 A、代码命中 B -> 不得硬匹配，报 name_and_code_disagree
+tests/test_checks.py::test_cross_check_contract_company_not_in_roster 坏：履行中合同企业不在名册 -> contracts_not_in_roster 非空
+tests/test_checks.py::test_expiring_soon_boundaries                   边界：as_of 当天 / horizon 当天含 / horizon+1 天不含；severity=info 不拉低 status
+tests/test_mapper.py::test_ac1_tamper_one_row_by_100_fen              端到端：改库第 3 行 +100 分 -> passed=False
+tests/test_mapper.py::test_missing_columns_rejected                   坏：源文件缺必需列 -> SourceFormatError
+tests/test_mapper.py::test_tenant_isolation                           坏：换 org_id 读不到别人批次

@@ -18,5 +18,5 @@
 - fen_to_yuan_text(fen) -> "244,300.50"（divmod，带千分位，负数带 -）。
 - fen_to_yuan_str(fen) -> "244300.50"（不带千分位）。对账单 xlsx 的金额单元格写的就是它（字符串 + number_format "#,##0.00"），
   所以 openpyxl 读回是 **str**：`Decimal(cell.value) * 100 == Decimal(fen)` 对任意整数分都精确成立，
-  不会出现 0.01 读回 0.0100000000002 这类二进制浮点误差。tests/test_statement.py 对 0.01/3600.05/8.00 等值逐格断言。
+  不会出现 0.01 读回 0.0100000000002 这类二进制浮点误差。tests/test_statement.py 对 0.01/3600.05 等值逐格断言（整数分 *100 反算 == Decimal(文本)）。
   代价：单元格是文本，Excel 里不能直接求和——需要求和时看同一行右侧的「金额(分)」整数列。
