@@ -43,8 +43,10 @@ schema 名只在 app/db/schema.py 的 Settings 里解析一次，连接串通过
     pip install -r requirements.txt
 
     # 命令行跑一次对账（自动建 schema、跑迁移、灌虚构名册）
+    # 先建 schema + 迁移（幂等；public 会被拒绝）
     export DATABASE_URL='postgresql+psycopg://user:pass@host:5433/db'
-    export DB_SCHEMA=cl3085_demo
+    export TEST_DB_SCHEMA=cl3085_demo
+    python -m scripts.migrate ensure
     python -m scripts.run_reconcile --source samples/sample_contract_ledger.csv --as-of 2026-03-15 --out out
 
     # HTTP
@@ -57,8 +59,15 @@ schema 名只在 app/db/schema.py 的 Settings 里解析一次，连接串通过
 ## 测试
 
     export DATABASE_URL='postgresql+psycopg://user:pass@host:5433/dazi_test16'
-    export TEST_DB_SCHEMA=cl3085_check      # 任意非 public 的小写名，会自动建表并清数据
-    python -m pytest tests -q
+    export TEST_DB_SCHEMA=cl3085_check      # 任意非 public 的小写名
+    python -m scripts.migrate ensure         # 必须先建 schema；pytest 自己不会建
+    python -m pytest tests -q --schema-check # 结束时写 evidence/schema_check.json，schema 不匹配即 exit 1
+
+一次性从零复现（Windows）：`$env:TEST_DB_SCHEMA=cl3085_verify_a; powershell -ExecutionPolicy Bypass -File scripts/verify_venv.ps1`
+—— 新 venv → pip install -r requirements.txt → migrate ensure → pytest --schema-check。
+（脚本里变量名就是 TEST_DB_SCHEMA；.ps1 保持纯 ASCII，因为 Windows PowerShell 5.1 按 GBK 读脚本。）
+
+    python -m scripts.migrate drop           # 用完只删本 schema，不碰别人
 
 - 纯函数用例（金额清洗、7 项检查）不连库，DATABASE_URL 没配也照常跑。
 - 需要库的用例打了 `@pytest.mark.use_db`，conftest 会自动 CREATE SCHEMA IF NOT EXISTS、跑 alembic upgrade head、每个用例 TRUNCATE 本单 5 张表。**只建不删**，不会碰别的 schema。
@@ -68,13 +77,13 @@ schema 名只在 app/db/schema.py 的 Settings 里解析一次，连接串通过
 
 | 行号 | 内容 | 预期结果 |
 |------|------|----------|
-| 3 | HT-2024-002 金额写作 ¥8,800.00 | amount_sum 报 unparsed_amount（清洗失败不能按 0 静默） |
+| 3 | HT-2024-002 金额写作 ¥8,800.00（货币符号 + 千分位） | 清洗器必须能解析成 880000 分（回归：曾因货币符号正则把 ¥ 写在字符类外而解析失败） |
 | 9 | HT-2024-008 签约主体不在名册 | unmatched_company 1 条（行号/原始名称/原始信用代码） |
 | 13/14 | HT-2026-900 <-> 901 互为续签原合同 | renewal_chain 成环 1 组 |
 | 15 | HT-2026-902 续签原合同 HT-2026-777 不存在 | renewal_chain 断链 1 条 |
 | 17 | HT-2025-003 止租 2026-05-31 | 以 --as-of 2026-03-15 计，到期提示 77 天（info） |
 | 名册 | 雾松商务咨询有限公司无履行中合同 | cross_check 1 条 active_member_without_contract |
-| 16 | HT-2025-002 企业未在名册但有履行中合同 | cross_check 1 条 contract_company_not_in_roster（另 13/14/15 三条已计） |
+| 16 | HT-2025-002 企业未在名册但有履行中合同 | 计入 unmatched_company（reason=name_and_code_disagree）；cross_check 的 contract_company_not_in_roster 在 samples 下为 0，该分支由 tests/test_checks.py 的反例覆盖 |
 
 ## 对接点（外部依赖未就绪，均为接口桩）
 

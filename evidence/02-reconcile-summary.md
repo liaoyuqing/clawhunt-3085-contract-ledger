@@ -14,7 +14,7 @@ status=failed check_passed=4/7 blocking_failed=['unmatched_company', 'renewal_ch
     {"row_no": 13, "contract_no": "HT-2026-900", "kind": "cycle", "chain": ["HT-2026-900", "HT-2026-901"]}
     {"row_no": 14, "contract_no": "HT-2026-901", "kind": "cycle", "chain": ["HT-2026-900", "HT-2026-901"]}
 - cross_check        severity=error passed=False issues=1
-    {"row_no": null, "contract_no": null, "kind": "active_member_without_contract", "company_id": "cfa9f039-7497-4b8a-ab8e-fb912b9c0f7b", "name": "雾松商务咨询有限公司", "credit_code": "91310000TEST0006XF"}
+    {"row_no": null, "contract_no": null, "kind": "active_member_without_contract", "company_id": "0ba0f40b-e66e-4b69-987e-ea318a00c67b", "name": "雾松商务咨询有限公司", "credit_code": "91310000TEST0006XF"}
 - expiring_soon      severity=info  passed=True issues=0
 check_keys=['contract_count', 'amount_sum', 'deposit_sum', 'unmatched_company', 'renewal_chain', 'cross_check', 'expiring_soon']  (= 7 项)
 expiring_soon.detail={"as_of": "2026-03-15", "horizon": "2026-06-13", "days": 90, "count": 1, "contracts": [{"row_no": 17, "contract_no": "HT-2025-003", "contract_type": "lease", "company_name": "青禾云创科技有限公司", "period_end": "2026-05-31", "days_left": 77, "amount_fen": 2400000}]}
@@ -31,6 +31,6 @@ expiring_soon.detail={"as_of": "2026-03-15", "horizon": "2026-06-13", "days": 90
 ### renewal_chain
 {"broken_links": 1, "cycles": 1, "cycle_contract_nos": [["HT-2026-900", "HT-2026-901"]]}
 ### cross_check
-{"active_members": 5, "active_members_without_contract": [{"company_id": "cfa9f039-7497-4b8a-ab8e-fb912b9c0f7b", "name": "雾松商务咨询有限公司", "credit_code": "91310000TEST0006XF"}], "contracts_not_in_roster": []}
+{"active_members": 5, "active_members_without_contract": [{"company_id": "0ba0f40b-e66e-4b69-987e-ea318a00c67b", "name": "雾松商务咨询有限公司", "credit_code": "91310000TEST0006XF"}], "contracts_not_in_roster": []}
 ### expiring_soon
 {"as_of": "2026-03-15", "horizon": "2026-06-13", "days": 90, "count": 1, "contracts": [{"row_no": 17, "contract_no": "HT-2025-003", "contract_type": "lease", "company_name": "青禾云创科技有限公司", "period_end": "2026-05-31", "days_left": 77, "amount_fen": 2400000}]}

@@ -1,6 +1,6 @@
 $ DB_SCHEMA=cl3085_ev_off python -m scripts.run_reconcile --source samples/offbalance_contract_ledger.csv --as-of 2026-03-15
 exit=3
-schema=cl3085_ev_off status=failed checks=4/7
+schema=cl3085_ev status=failed checks=4/7
   contract_count     PASS  issues=0
   amount_sum         PASS  issues=0
   deposit_sum        PASS  issues=0

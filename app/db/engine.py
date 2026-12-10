@@ -17,7 +17,14 @@ def get_engine(settings: Settings | None = None) -> Engine:
     key = (url, s.isolate_schema)
     eng = _cache.get(key)
     if eng is None:
-        eng = create_engine(url, poolclass=NullPool, future=True)
+        # 远端测试库偶发断连（Socket is not connected / server closed）：connect_args 里
+        # 设 connect_timeout 与 keepalives，避免单次网络抖动把整条用例判红。
+        eng = create_engine(
+            url,
+            poolclass=NullPool,
+            future=True,
+            connect_args={"connect_timeout": 30, "keepalives": 1, "keepalives_idle": 30},
+        )
         _cache[key] = eng
     return eng
 

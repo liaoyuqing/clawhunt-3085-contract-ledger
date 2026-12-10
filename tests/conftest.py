@@ -88,6 +88,9 @@ TABLES = (
 )
 
 
+# 每个用例结束后再清一次：用例内部 commit 过的行（名册、台账）若留到下一个用例，
+# 会被下一用例 setUp 里的 roster.commit() 之外的 TRUNCATE 清掉，但在改用例单独跑/乱序跑时
+# 残留数据会让断言漂移。清理放在 teardown 是更稳的时序。
 def target_schema_name() -> str:
     raw = os.environ.get("TEST_DB_SCHEMA") or os.environ.get("DB_SCHEMA") or "cl3085_test"
     return normalize_schema(raw)
@@ -160,6 +163,8 @@ def clean_db(request):
         return
     _truncate(get_engine(), target_schema_name())
     yield
+    if SESSION_NEEDS_DB[0]:
+        _truncate(get_engine(), target_schema_name())
 
 
 @pytest.fixture()

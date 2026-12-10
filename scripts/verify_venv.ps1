@@ -19,6 +19,8 @@ $logDir = Join-Path (Get-Location) "evidence"
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $log = Join-Path $logDir "06-pytest-venv-verify.log"
 $env:SCHEMA_CHECK_OUT = Join-Path $logDir "06-schema_check.json"
+# -rA: list every passed/failed test in the log, so the log itself proves the count
+$env:PYTEST_ADDOPTS = "-rA"
 Set-Content -Encoding ascii -Path $log -Value ("# venv from scratch + pytest, TEST_DB_SCHEMA=" + $schema)
 python -m venv .venv-verify
 $py = ".venv-verify\Scripts\python.exe"

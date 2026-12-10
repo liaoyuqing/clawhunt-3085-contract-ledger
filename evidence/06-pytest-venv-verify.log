@@ -1,5 +1,5 @@
-# venv from scratch + pytest, TEST_DB_SCHEMA=cl3085_verify_a
-schema=cl3085_verify_a alembic_head=cba23b83e202
+# venv from scratch + pytest, TEST_DB_SCHEMA=cl3085_verify_final
+schema=cl3085_verify_final alembic_head=cba23b83e202
 ........................................................................ [ 90%]
 ........                                                                 [100%]
 ============================== warnings summary ===============================
@@ -7,9 +7,5 @@ schema=cl3085_verify_a alembic_head=cba23b83e202
   E:\AI接单\Clawhunt\delivery\work\3085\.venv-verify\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
     _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
 
-tests\test_schema_isolation.py:48
-  E:\AI接单\Clawhunt\delivery\work\3085\tests\test_schema_isolation.py:48: DeprecationWarning: invalid escape sequence '\_'
-    "and table_name like 'contract\_\_%'"
-
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-80 passed, 2 warnings in 51.33s
+80 passed, 1 warning in 86.80s (0:01:26)
