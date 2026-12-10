@@ -1,0 +1,8 @@
+# AC1 反例：把台账第 3 行金额改大 100 分
+
+改坏前：status=failed source_total_fen=25860050 ledger_total_fen=25860050 delta_fen=0
+第 3 行台账原值 amount_fen=880000 contract_no=HT-2024-002
+改大 100 分后：status=failed passed=False source_total_fen=25860050 ledger_total_fen=25860150 delta_fen=100
+issue: {"row_no": 3, "contract_no": "HT-2024-002", "kind": "row_delta", "field": "amount_fen", "source_fen": 880000, "ledger_fen": 880100, "delta_fen": 100}
+issue: {"row_no": null, "contract_no": null, "kind": "type_delta", "contract_type": "membership", "source_fen": 3340000, "ledger_fen": 3340100, "delta_fen": 100}
+其他检查项：['contract_count=True', 'deposit_sum=True', 'unmatched_company=False', 'renewal_chain=False', 'cross_check=False', 'expiring_soon=True']

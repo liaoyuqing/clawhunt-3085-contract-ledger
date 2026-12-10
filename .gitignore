@@ -1,0 +1,13 @@
+# 设置文件里的连接串只写占位符，真口令一律用环境变量注入
+*dist-info/
+__pycache__/
+*.py[cod]
+.venv/
+.venv-verify/
+.pytest_cache/
+*.egg-info/
+.DS_Store
+Thumbs.db
+out_probe/
+.venv-probe/
+!samples/.gitkeep

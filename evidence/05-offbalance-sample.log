@@ -1,0 +1,24 @@
+$ DB_SCHEMA=cl3085_ev_off python -m scripts.run_reconcile --source samples/offbalance_contract_ledger.csv --as-of 2026-03-15
+exit=3
+schema=cl3085_ev_off status=failed checks=4/7
+  contract_count     PASS  issues=0
+  amount_sum         PASS  issues=0
+  deposit_sum        PASS  issues=0
+  unmatched_company  FAIL  issues=4
+  renewal_chain      FAIL  issues=3
+  cross_check        FAIL  issues=1
+  expiring_soon      PASS  issues=0
+
+
+amount_sum.passed=True source_total_fen=25860150 ledger_total_fen=25860150 delta_fen=0
+issues=[]
+
+## 直接在该 schema 上跑同一份文件（不用 CLI）
+amount_sum.passed=True source_total_fen=25860150 ledger_total_fen=25860150 delta_fen=0
+row_delta issues=[]
+第 3 行：源行解析 amount_fen=880100 入库 amount_fen=880100
+实测结论：offbalance 样例把第 3 行改大 100 分、第 5 行改小 100 分，
+CLI 与直接调用都得到 amount_sum.passed=True、delta_fen=0、row_delta=[]。
+原因：reconcile() 的源侧与台账侧都来自同一份源文件（台账是通过 import_source_file 新建的），
+同一份脏数据在两侧完全一致，所以合计与逐行都对得上；能查的是「台账被事后改过/数据被漂移」，
+不是「源文件本身写错」。交付正文的「未做与边界」已如实写明这一点。
