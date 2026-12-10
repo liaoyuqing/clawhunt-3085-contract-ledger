@@ -1,7 +1,7 @@
 # 合同台账对账 reconcile() + 对账单 xlsx（S2-IMP-020 / 订单 3085）
 
 仓库：https://github.com/liaoyuqing/clawhunt-3085-contract-ledger （公开）
-main 短提交：本文档提交（main 头）；样例与测试提交 2935e5de0416；对账与 xlsx 生成的代码提交 d7e5780121e9。
+main 短提交：本文档提交（main 头）；代码/样例/测试提交 9e8585395c1a；对账与 xlsx 生成的原始代码提交 d7e5780121e9。
 匿名复验（body 里的每个数字都能在仓库日志里逐字找到）：REST `"private":false`、codeload tar.gz 200、README 与 evidence/*.log 的 raw 均 200。
 
 ## 交付内容
@@ -34,7 +34,7 @@ _money_cell(ws, row, col + 1, fen)                                     # 金额(
 
 ## 实测结果
 
-- `evidence/06-pytest-run1.log` / `run2` / `run3`：干净 clone（<shaX>，含样例/测试/离线入口改动）+ 全新 venv + 全新非默认 schema `cl3085_r6`，`pip install -r requirements.txt` → `python -m scripts.migrate ensure` → `python -m pytest tests -q --schema-check -rA` **连跑 3 次，3 次都 86 passed、`EXIT=0`**。
+- `evidence/06-pytest-run1.log` / `run2` / `run3`：干净 clone（9e8585395c1a，含样例/测试/离线入口改动）+ 全新 venv + 全新非默认 schema `cl3085_r6`，`pip install -r requirements.txt` → `python -m scripts.migrate ensure` → `python -m pytest tests -q --schema-check -rA` **连跑 3 次，3 次都 86 passed、`EXIT=0`**。
 - `evidence/06-schema_check.json`：`{"schema": "cl3085_r6", "alembic": "cba23b83e202", "expected": "cl3085_r6", "match": true}`；`--schema-check` 在会话结束时读 `current_schema()`，与期望不符就 exit 1。
 - `evidence/07-negative-tests.log`：27 条反例清单（用例名 | 改坏方式 -> 期望红），每个检查先证绿再改坏。
 - `evidence/08-offline-demo.log`：`python -m scripts.offline_demo --out out_offline` 的真实 stdout 与 `EXIT=0`——不连库、不联网，同样得到 `status=failed checks=4/7`、`amount_sum source_total_fen=25860050 delta_fen=0` 和固定顺序的 `check_keys`。
