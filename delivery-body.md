@@ -67,7 +67,7 @@ powershell -ExecutionPolicy Bypass -File scripts/verify_venv.ps1   # 新 venv + 
 python -m scripts.migrate drop             # 用完只删本 schema
 uvicorn "app.main:app_factory" --factory --port 8099   # 端口随便换
 ```
-注意：`python -m scripts.migrate ensure` 必须先跑——跳过时 pytest 会报 `sqlalchemy.exc.ProgrammingError (psycopg.errors.InvalidSchemaName) schema ... does not exist` 并挂在 `TRUNCATE TABLE`；schema 名必须全小写，`c3085_revB` 会报 `SchemaNameError: invalid schema name`。`.ps1` 保持纯 ASCII（Windows PowerShell 5.1 按 GBK 读脚本）。远端库长跑断连会自动重连（pre_ping + 建连重试），无需手动重启或重跑。
+注意：`python -m scripts.migrate ensure` 必须先跑——跳过时 pytest 会报 `sqlalchemy.exc.ProgrammingError (psycopg.errors.InvalidSchemaName) schema ... does not exist` 并挂在 `TRUNCATE TABLE`；schema 名必须全小写，`c3085_revB` 会报 `SchemaNameError: invalid schema name`。`.ps1` 保持纯 ASCII（Windows PowerShell 5.1 按 GBK 读脚本）。远端库长跑断连会自动重连（pre_ping + 建连重试），无需手动重启或重跑。仓库自带 `pytest.ini`（testpaths=tests，不带 addopts），避免上层目录配置把 `-q` 叠成 `-qq` 而看不到 `80 passed` 汇总行。
 
 ## 开发中真实修掉的问题
 

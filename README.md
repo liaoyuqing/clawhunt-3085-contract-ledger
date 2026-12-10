@@ -78,7 +78,7 @@ schema 名只在 app/db/schema.py 的 Settings 里解析一次，连接串通过
 
 1. **必须先 `python -m scripts.migrate ensure`，再 pytest**。跳过迁移直接跑，用例会在 `TRUNCATE TABLE` 处报 `sqlalchemy.exc.ProgrammingError (psycopg.errors.InvalidSchemaName) schema "..." does not exist`——pytest 的 conftest 只 `CREATE SCHEMA IF NOT EXISTS`，不建表。
 2. **schema 名必须全小写**。`c3085_revB`、`cl3085-demo` 之类会被 `normalize_schema()` 直接拒绝：`SchemaNameError: invalid schema name 'c3085_revB': use lowercase letters, digits and underscore, <=63 chars`；`public` 同样被拒绝。
-3. **别加 `-q` 又想要汇总行**。pytest 8.3.4 下 `-q` 会把最后一行 `80 passed in ...` 省掉，日志里只剩 PASSED 清单；要留证据就用 `python -m pytest tests --no-header --schema-check -rA`（本次 3 次复跑日志就是这么出的）。
+3. **看不到最后一行 `80 passed` 时先查上层目录的 pytest.ini**。pytest 会向上找配置；若上层目录的 `pytest.ini` 里有 `addopts = -q`，命令行再加 `-q` 就叠成 `-qq`，汇总行会被省略（本机 `E:\pytest.ini` 就是这种情况）。仓库自带 `pytest.ini`（只设 testpaths，不带 addopts）覆盖它，按上面的命令跑即可看到汇总行。
 
 ## 样例数据里的预埋问题（samples/）
 
