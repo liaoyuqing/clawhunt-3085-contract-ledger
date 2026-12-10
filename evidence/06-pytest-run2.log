@@ -1,20 +1,19 @@
-# venv from scratch + pytest, TEST_DB_SCHEMA=cl3085_verify_v2
-schema=cl3085_verify_v2 alembic_head=cba23b83e202
+# clean clone d7e5780121e9 | run 2 | schema cl3085_clean3x
 ........................................................................ [ 90%]
 ........                                                                 [100%]
 ============================== warnings summary ===============================
-.venv-verify\Lib\site-packages\_pytest\config\__init__.py:1441
-  E:\AI接单\Clawhunt\delivery\work\3085\.venv-verify\Lib\site-packages\_pytest\config\__init__.py:1441: PytestConfigWarning: Unknown config option: asyncio_default_fixture_loop_scope
+.venv\Lib\site-packages\_pytest\config\__init__.py:1441
+  E:\AI接单\Clawhunt\delivery\work\_verify3085\repo\.venv\Lib\site-packages\_pytest\config\__init__.py:1441: PytestConfigWarning: Unknown config option: asyncio_default_fixture_loop_scope
   
     self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
 
-.venv-verify\Lib\site-packages\_pytest\config\__init__.py:1441
-  E:\AI接单\Clawhunt\delivery\work\3085\.venv-verify\Lib\site-packages\_pytest\config\__init__.py:1441: PytestConfigWarning: Unknown config option: asyncio_default_test_loop_scope
+.venv\Lib\site-packages\_pytest\config\__init__.py:1441
+  E:\AI接单\Clawhunt\delivery\work\_verify3085\repo\.venv\Lib\site-packages\_pytest\config\__init__.py:1441: PytestConfigWarning: Unknown config option: asyncio_default_test_loop_scope
   
     self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
 
-.venv-verify\Lib\site-packages\_pytest\config\__init__.py:1441
-  E:\AI接单\Clawhunt\delivery\work\3085\.venv-verify\Lib\site-packages\_pytest\config\__init__.py:1441: PytestConfigWarning: Unknown config option: asyncio_mode
+.venv\Lib\site-packages\_pytest\config\__init__.py:1441
+  E:\AI接单\Clawhunt\delivery\work\_verify3085\repo\.venv\Lib\site-packages\_pytest\config\__init__.py:1441: PytestConfigWarning: Unknown config option: asyncio_mode
   
     self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
 
@@ -101,3 +100,5 @@ PASSED tests\test_statement.py::test_rare_cents_do_not_drift
 PASSED tests\test_statement.py::test_detail_sheet_one_row_per_contract
 PASSED tests\test_statement.py::test_summary_has_reconcile_conclusion
 PASSED tests\test_statement.py::test_subtotal_is_pure_int_math
+80 passed, 3 warnings in 43.86s
+EXIT=0

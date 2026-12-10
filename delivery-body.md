@@ -1,6 +1,6 @@
 ﻿# 合同台账对账 reconcile() + 对账单 xlsx（S2-IMP-020 / 订单 3085）
 
-仓库：https://github.com/liaoyuqing/clawhunt-3085-contract-ledger （公开，main 分支提交 2922397bdcd7；匿名复验：REST `"private":false`、codeload tar.gz 200、README 与 evidence/*.log raw 均 200）
+仓库：https://github.com/liaoyuqing/clawhunt-3085-contract-ledger （公开；代码提交 d7e5780121e9，其后只有正文/文档提交，main 头即本文档提交；匿名复验：REST `"private":false`、codeload tar.gz 200、README 与 evidence/*.log raw 均 200）
 
 ## 交付内容
 
@@ -25,7 +25,7 @@ cell = ws.cell(row=row, column=col, value=fen_to_yuan_str(fen)); cell.number_for
 
 ## 实测结果（原始日志在仓库 evidence/，正文数字都能逐字找到）
 
-- `evidence/06-pytest-venv-verify.log`：删 venv → 重建 → `pip install -r requirements.txt` → `python -m scripts.migrate ensure` → `pytest tests -q --schema-check`，**80 passed**，`{"schema": "cl3085_verify_v2", "alembic": "cba23b83e202", "match": true}`——非默认 schema；`--schema-check` 结束时把实际 `current_schema()` 写进 `evidence/06-schema_check.json`，不一致即 exit 1。
+- `evidence/06-pytest-run1.log` / `run2` / `run3`：干净 clone（代码提交 d7e5780121e9）+ 全新 venv + 全新 schema `cl3085_clean3x`，`pip install -r requirements.txt` → `python -m scripts.migrate ensure` → `python -m pytest tests --no-header --schema-check -rA` **连跑 3 次，3 次都 80 passed、exit 0**（每个日志末行 `EXIT=0`）；`--schema-check` 写 `evidence/06-schema_check.json`：`{"schema": "cl3085_clean3x", "alembic": "cba23b83e202", "match": true}`，不一致即 exit 1。
 - `evidence/07-negative-tests.log`：27 条反例清单（用例名 | 改坏方式 -> 期望红），每个检查先证绿再改坏。
 - `evidence/01-reconcile-sample.log`：虚构 20 行样例跑 CLI，`status=failed checks=4/7`，`unmatched_company` 4 条、`renewal_chain` 3 条、`cross_check` 1 条，其余 4 项 PASS，退出码 3（有 error 级失败）。
 - `evidence/03-ac1-tamper-100fen.log`：改坏前 `source_total_fen=25860050 ledger_total_fen=25860050 delta_fen=0`；第 3 行 `HT-2024-002` 由 880000 分改成 880100 分后 `delta_fen=100`、`passed=False`，问题清单同时有 `row_delta`（行 3，+100）与 `type_delta`（membership，+100）。
@@ -67,7 +67,7 @@ powershell -ExecutionPolicy Bypass -File scripts/verify_venv.ps1   # 新 venv + 
 python -m scripts.migrate drop             # 用完只删本 schema
 uvicorn "app.main:app_factory" --factory --port 8099   # 端口随便换
 ```
-注意：`python -m scripts.migrate ensure` 必须先跑——跳过时 pytest 会报 `sqlalchemy.exc.ProgrammingError (psycopg.errors.InvalidSchemaName) schema ... does not exist` 并挂在 `TRUNCATE TABLE`；schema 名必须全小写，`c3085_revB` 会报 `SchemaNameError: invalid schema name`。`.ps1` 保持纯 ASCII（Windows PowerShell 5.1 按 GBK 读脚本）。
+注意：`python -m scripts.migrate ensure` 必须先跑——跳过时 pytest 会报 `sqlalchemy.exc.ProgrammingError (psycopg.errors.InvalidSchemaName) schema ... does not exist` 并挂在 `TRUNCATE TABLE`；schema 名必须全小写，`c3085_revB` 会报 `SchemaNameError: invalid schema name`。`.ps1` 保持纯 ASCII（Windows PowerShell 5.1 按 GBK 读脚本）。远端库长跑断连会自动重连（pre_ping + 建连重试），无需手动重启或重跑。
 
 ## 开发中真实修掉的问题
 
@@ -77,10 +77,11 @@ uvicorn "app.main:app_factory" --factory --port 8099   # 端口随便换
 4. 明细页「对账备注/汇总结论」传全量报告时取不到 checks、循环不执行；统一从 summary 层取。
 5. `Settings` 有 TEST_DB_SCHEMA 字段却没参与解析，设了仍回落 DB_SCHEMA（上次复核「非默认 schema 全挂」的同类问题）；已在 `resolved_schema()` 修好并由 `test_runs_on_configured_schema_not_default` 守护。
 6. pytest 不建表，README 原写「自动建表」是错的；新增 `scripts/migrate ensure` 并把文档改成先迁移。
+7. 引擎原来用 NullPool：每次都是新连接，`pool_pre_ping` 对 fresh 连接直接跳过、等于没探活；远端 PG 掐连接后整轮 pytest 会挂（psycopg OperationalError）。改为 QueuePool + pre_ping + 建连重试。
 
 ## 已知风险 / 未做
 
-- 远端测试库偶发 TCP 断连（Socket is not connected），已设 connect_timeout=30 + keepalives；首次整轮复跑出现过一次网络型失败，重跑 80 passed。
+- 远端测试库偶发 TCP 断连已修进代码，不再是已知风险：引擎 QueuePool + `pool_pre_ping=True`（取连接前探活，池里被服务端掐断的旧连接直接丢弃重建）+ 建连阶段断连类错误退避重试（最多 3 次）+ `pool_recycle=180`；干净 clone 连跑 3 次整套 pytest 全绿，见 `evidence/06-pytest-run1..3.log`。
 - 对账是「源文件 vs 入库台账」同源比较：能抓入库后被漂移/改写的行，抓不到源文件自身写错（`evidence/05-offbalance-sample.log` 如实记录该反例：两行一加一减 100 分，CLI 与直调都判通过）。要校验「源文件本身错」需外部权威账单作第二数据源。
 - xlsx 金额单元格是文本（保证精确），Excel 里不能直接 SUM，需用右侧「金额(分)」整数列。
 - 续签链只在同一份源文件内建链；到期提示只看止租日，不读自动续约条款；外部依赖（CRM 名册、ERP 导出、对象存储）均为接口桩，对接点写在 README。

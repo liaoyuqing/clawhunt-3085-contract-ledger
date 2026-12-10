@@ -1,0 +1,104 @@
+# clean clone d7e5780121e9 | run 1 | schema cl3085_clean3x
+........................................................................ [ 90%]
+........                                                                 [100%]
+============================== warnings summary ===============================
+.venv\Lib\site-packages\_pytest\config\__init__.py:1441
+  E:\AI接单\Clawhunt\delivery\work\_verify3085\repo\.venv\Lib\site-packages\_pytest\config\__init__.py:1441: PytestConfigWarning: Unknown config option: asyncio_default_fixture_loop_scope
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+.venv\Lib\site-packages\_pytest\config\__init__.py:1441
+  E:\AI接单\Clawhunt\delivery\work\_verify3085\repo\.venv\Lib\site-packages\_pytest\config\__init__.py:1441: PytestConfigWarning: Unknown config option: asyncio_default_test_loop_scope
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+.venv\Lib\site-packages\_pytest\config\__init__.py:1441
+  E:\AI接单\Clawhunt\delivery\work\_verify3085\repo\.venv\Lib\site-packages\_pytest\config\__init__.py:1441: PytestConfigWarning: Unknown config option: asyncio_mode
+  
+    self._warn_or_fail_if_strict(f"Unknown config option: {key}\n")
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+=================================== PASSES ====================================
+=========================== short test summary info ===========================
+PASSED tests\test_amounts.py::test_parse_ok[24000.00-2400000]
+PASSED tests\test_amounts.py::test_parse_ok[\xa524,000.00-2400000]
+PASSED tests\test_amounts.py::test_parse_ok[\uffe524000-2400000]
+PASSED tests\test_amounts.py::test_parse_ok[\xa58,800.00-880000]
+PASSED tests\test_amounts.py::test_parse_ok[\uff18\uff18\uff10\uff10\uff0e\uff10\uff10-880000]
+PASSED tests\test_amounts.py::test_parse_ok[9,999.99\u5143-999999]
+PASSED tests\test_amounts.py::test_parse_ok[RMB 1,234.5-123450]
+PASSED tests\test_amounts.py::test_parse_ok[(1,000.00)--100000]
+PASSED tests\test_amounts.py::test_parse_ok[-1000--100000]
+PASSED tests\test_amounts.py::test_parse_ok[1000---100000]
+PASSED tests\test_amounts.py::test_parse_ok[0-0]
+PASSED tests\test_amounts.py::test_parse_ok[24000.0-2400000]
+PASSED tests\test_amounts.py::test_parse_ok[24000-2400000]
+PASSED tests\test_amounts.py::test_parse_ok[24000.05-2400005]
+PASSED tests\test_amounts.py::test_parse_rejected[-EmptyAmountError]
+PASSED tests\test_amounts.py::test_parse_rejected[   -EmptyAmountError]
+PASSED tests\test_amounts.py::test_parse_rejected[None-EmptyAmountError]
+PASSED tests\test_amounts.py::test_parse_rejected[24000.005-AmbiguousDecimalError]
+PASSED tests\test_amounts.py::test_parse_rejected[1.234-AmbiguousDecimalError]
+PASSED tests\test_amounts.py::test_parse_rejected[abc-AmountParseError]
+PASSED tests\test_amounts.py::test_parse_rejected[1,23.00-AmountParseError]
+PASSED tests\test_amounts.py::test_parse_rejected[True-AmountParseError]
+PASSED tests\test_amounts.py::test_parse_rejected[10000000000000-OutOfRangeAmountError]
+PASSED tests\test_amounts.py::test_error_codes_are_stable
+PASSED tests\test_amounts.py::test_fen_to_yuan_text_edges
+PASSED tests\test_amounts.py::test_decimal_roundtrip_matches_integer_conversion[0]
+PASSED tests\test_amounts.py::test_decimal_roundtrip_matches_integer_conversion[1]
+PASSED tests\test_amounts.py::test_decimal_roundtrip_matches_integer_conversion[99]
+PASSED tests\test_amounts.py::test_decimal_roundtrip_matches_integer_conversion[100]
+PASSED tests\test_amounts.py::test_decimal_roundtrip_matches_integer_conversion[880000]
+PASSED tests\test_amounts.py::test_decimal_roundtrip_matches_integer_conversion[24430050]
+PASSED tests\test_amounts.py::test_decimal_roundtrip_matches_integer_conversion[-24430050]
+PASSED tests\test_amounts.py::test_decimal_roundtrip_matches_integer_conversion[99999999]
+PASSED tests\test_amounts.py::test_money_never_uses_float
+PASSED tests\test_api.py::test_reconcile_and_download_statement
+PASSED tests\test_api.py::test_missing_org_header_rejected
+PASSED tests\test_api.py::test_other_org_cannot_download
+PASSED tests\test_api.py::test_bad_source_format
+PASSED tests\test_api.py::test_empty_body_rejected
+PASSED tests\test_api.py::test_health
+PASSED tests\test_checks.py::test_check_order_is_fixed_and_seven
+PASSED tests\test_checks.py::test_row_count_green_then_one_missing_row
+PASSED tests\test_checks.py::test_row_count_by_status_split
+PASSED tests\test_checks.py::test_amount_sum_green_and_by_type_subtotal
+PASSED tests\test_checks.py::test_amount_sum_exactly_100_fen_tamper
+PASSED tests\test_checks.py::test_amount_sum_99_fen_and_101_fen_are_also_caught
+PASSED tests\test_checks.py::test_amount_sum_offsetting_tamper_caught_by_type_subtotal
+PASSED tests\test_checks.py::test_unparsed_source_amount_fails_even_when_sums_match
+PASSED tests\test_checks.py::test_deposit_sum_blank_is_zero_not_an_error
+PASSED tests\test_checks.py::test_unmatched_company_reports_row_and_raw_values
+PASSED tests\test_checks.py::test_company_matches_by_code_when_name_has_noise
+PASSED tests\test_checks.py::test_company_name_and_code_disagree_is_not_guessed
+PASSED tests\test_checks.py::test_company_link_mismatch_when_ledger_points_elsewhere
+PASSED tests\test_checks.py::test_renewal_chain_green
+PASSED tests\test_checks.py::test_renewal_chain_dangling
+PASSED tests\test_checks.py::test_renewal_chain_self_link
+PASSED tests\test_checks.py::test_renewal_chain_two_node_cycle
+PASSED tests\test_checks.py::test_renewal_chain_three_node_cycle
+PASSED tests\test_checks.py::test_cross_check_green
+PASSED tests\test_checks.py::test_cross_check_member_without_active_contract
+PASSED tests\test_checks.py::test_cross_check_contract_company_not_in_roster
+PASSED tests\test_checks.py::test_expiring_soon_boundaries
+PASSED tests\test_checks.py::test_expiring_soon_never_fails_the_run
+PASSED tests\test_checks.py::test_summary_counts_and_failure_propagation
+PASSED tests\test_mapper.py::test_import_uses_generic_cleaner_and_never_stores_float
+PASSED tests\test_mapper.py::test_missing_columns_rejected
+PASSED tests\test_mapper.py::test_reconcile_clean_file_passes_all_seven
+PASSED tests\test_mapper.py::test_reconcile_requires_source_data
+PASSED tests\test_mapper.py::test_ac1_tamper_one_row_by_100_fen
+PASSED tests\test_mapper.py::test_reconcile_is_idempotent
+PASSED tests\test_mapper.py::test_tenant_isolation
+PASSED tests\test_mapper.py::test_schema_is_not_hardcoded
+PASSED tests\test_schema_isolation.py::test_runs_on_configured_schema_not_default
+PASSED tests\test_schema_isolation.py::test_tables_live_only_in_target_schema
+PASSED tests\test_schema_isolation.py::test_child_process_inherits_schema_env
+PASSED tests\test_statement.py::test_summary_sheet_yuan_equals_fen
+PASSED tests\test_statement.py::test_rare_cents_do_not_drift
+PASSED tests\test_statement.py::test_detail_sheet_one_row_per_contract
+PASSED tests\test_statement.py::test_summary_has_reconcile_conclusion
+PASSED tests\test_statement.py::test_subtotal_is_pure_int_math
+80 passed, 3 warnings in 49.59s
+EXIT=0

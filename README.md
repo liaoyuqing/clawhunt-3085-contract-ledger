@@ -61,7 +61,7 @@ schema 名只在 app/db/schema.py 的 Settings 里解析一次，连接串通过
     export DATABASE_URL='postgresql+psycopg://user:pass@host:5433/dazi_test16'
     export TEST_DB_SCHEMA=cl3085_check      # 任意非 public 的小写名
     python -m scripts.migrate ensure         # 必须先建 schema；pytest 自己不会建
-    python -m pytest tests -q --schema-check # 结束时写 evidence/schema_check.json，schema 不匹配即 exit 1
+    python -m pytest tests --no-header --schema-check # 结束时写 evidence/06-schema_check.json，schema 不匹配即 exit 1
 
 一次性从零复现（Windows）：`$env:TEST_DB_SCHEMA=cl3085_verify_a; powershell -ExecutionPolicy Bypass -File scripts/verify_venv.ps1`
 —— 新 venv → pip install -r requirements.txt → migrate ensure → pytest --schema-check。
@@ -72,11 +72,13 @@ schema 名只在 app/db/schema.py 的 Settings 里解析一次，连接串通过
 - 纯函数用例（金额清洗、7 项检查）不连库，DATABASE_URL 没配也照常跑。
 - 需要库的用例打了 `@pytest.mark.use_db`，conftest 会自动 CREATE SCHEMA IF NOT EXISTS、跑 alembic upgrade head、每个用例 TRUNCATE 本单 5 张表。**只建不删**，不会碰别的 schema。
 - 测试包含故意改坏的反例：AC1 把台账第 3 行金额改大 100 分必须差额 100 分且 passed=false；1/99/101/-100 分边界；两行一加一减掩盖总额时按类型小计必须报出；金额清洗失败被当 0 时仍要判失败。
+- 远端数据库长跑若断连会自动重连：引擎是 QueuePool + `pool_pre_ping=True`（取连接前先探活，池里被服务端掐断的旧连接直接丢弃重建）+ 建连阶段断连类错误退避重试（最多 3 次），`pool_recycle=180` 秒回收旧连接；不需要手动重启进程或重跑。
 
 ## 复跑踩过的坑（真实报错，先看再跑）
 
 1. **必须先 `python -m scripts.migrate ensure`，再 pytest**。跳过迁移直接跑，用例会在 `TRUNCATE TABLE` 处报 `sqlalchemy.exc.ProgrammingError (psycopg.errors.InvalidSchemaName) schema "..." does not exist`——pytest 的 conftest 只 `CREATE SCHEMA IF NOT EXISTS`，不建表。
 2. **schema 名必须全小写**。`c3085_revB`、`cl3085-demo` 之类会被 `normalize_schema()` 直接拒绝：`SchemaNameError: invalid schema name 'c3085_revB': use lowercase letters, digits and underscore, <=63 chars`；`public` 同样被拒绝。
+3. **别加 `-q` 又想要汇总行**。pytest 8.3.4 下 `-q` 会把最后一行 `80 passed in ...` 省掉，日志里只剩 PASSED 清单；要留证据就用 `python -m pytest tests --no-header --schema-check -rA`（本次 3 次复跑日志就是这么出的）。
 
 ## 样例数据里的预埋问题（samples/）
 
