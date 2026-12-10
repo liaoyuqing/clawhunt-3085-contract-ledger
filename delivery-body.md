@@ -1,7 +1,7 @@
 # 合同台账对账 reconcile() + 对账单 xlsx（S2-IMP-020 / 订单 3085）
 
 仓库：https://github.com/liaoyuqing/clawhunt-3085-contract-ledger （公开）
-main 短提交：3ff2ee0a2a88（本文档提交）—— 数据核对与 xlsx 生成的代码提交是 d7e5780121e9，其后只有文档/正文提交。
+main 短提交：28ee1c1f1f8a（文档提交，代码提交是 d7e5780121e9，其后只有 README/正文/evidence 变更；正文与仓库 self-check 都按 d7e5780121e9 的代码跑）—— 数据核对与 xlsx 生成的代码提交是 d7e5780121e9，其后只有文档/正文提交。
 匿名复验（body 里的每个数字都能在仓库日志里逐字找到）：REST `"private":false`、codeload tar.gz 200、README 与 evidence/*.log 的 raw 均 200。
 
 ## 交付内容
