@@ -86,11 +86,13 @@ def check_amount_sum(key: str, title: str, source_rows: list, ledger_rows: list,
         by_type.append({"contract_type": t, "source_fen": s, "ledger_fen": l, "delta_fen": l - s, "ok": s == l})
     # 逐行对位：同一源行号，源值 vs 入库值
     ledger_by_row = {r["source_row_no"]: r for r in ledger_rows}
+    row_mismatch = 0  # 逐行对位：即使总额/类型小计被两行一加一减抵消，也要靠这一条判失败
     for r in source_rows:
         led = ledger_by_row.get(r["row_no"])
         s = _amount(r, field)
         l = _amount(led, field, "source_row_no") if led is not None else 0
         if l != s:
+            row_mismatch += 1
             issues.append(
                 _issue(
                     r["row_no"],
@@ -114,7 +116,7 @@ def check_amount_sum(key: str, title: str, source_rows: list, ledger_rows: list,
             issues.append(_issue(None, None, kind="type_delta", contract_type=t["contract_type"],
                                  source_fen=t["source_fen"], ledger_fen=t["ledger_fen"], delta_fen=t["delta_fen"]))
     delta = led_total - src_total
-    ok = delta == 0 and not unparsed and all(t["ok"] for t in by_type)
+    ok = delta == 0 and row_mismatch == 0 and not unparsed and all(t["ok"] for t in by_type)
     return CheckResult(
         key=key,
         title=title,
@@ -124,6 +126,7 @@ def check_amount_sum(key: str, title: str, source_rows: list, ledger_rows: list,
             "source_total_fen": src_total,
             "ledger_total_fen": led_total,
             "delta_fen": delta,
+            "row_mismatch": row_mismatch,
             "by_contract_type": by_type,
             "unparsed_rows": unparsed,
         },

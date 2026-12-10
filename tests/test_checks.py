@@ -114,6 +114,18 @@ def test_amount_sum_offsetting_tamper_caught_by_type_subtotal():
     assert {x["contract_type"] for x in r.issues if x["kind"] == "type_delta"} == {"lease", "service"}
 
 
+def test_amount_sum_offsetting_same_type_caught_by_row_delta():
+    """两行 +100/-100 落在同一类型：总额与类型小计都平，逐行对位必须判失败。"""
+    s = [src(2, "HT-A", amount=100000), src(3, "HT-B", amount=100000)]
+    l = [led(2, amount=100100), led(3, amount=99900)]
+    r = check_amount_sum("amount_sum", "x", s, l, "amount_fen")
+    assert r.detail["source_total_fen"] == r.detail["ledger_total_fen"] == 200000
+    assert r.detail["delta_fen"] == 0
+    assert all(t["ok"] for t in r.detail["by_contract_type"])
+    assert r.detail["row_mismatch"] == 2
+    assert not r.passed
+    assert [i["kind"] for i in r.issues].count("row_delta") == 2
+
 def test_unparsed_source_amount_fails_even_when_sums_match():
     # 源金额清洗失败被当 0、台账也存 0：总额恰好相等，也必须判失败并点名行号
     s = [src(2, "HT-A", amount=None)]

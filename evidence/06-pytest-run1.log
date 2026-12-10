@@ -1,6 +1,6 @@
-# clean clone 2935e5de0416 | run 1 | schema cl3085_r5
-........................................................................ [ 88%]
-.........                                                                [100%]
+# clean clone 9e8585395c1a | run 1 | schema cl3085_r6
+........................................................................ [ 83%]
+..............                                                           [100%]
 =================================== PASSES ====================================
 =========================== short test summary info ===========================
 PASSED tests/test_amounts.py::test_parse_ok[24000.00-2400000]
@@ -50,6 +50,7 @@ PASSED tests/test_checks.py::test_amount_sum_green_and_by_type_subtotal
 PASSED tests/test_checks.py::test_amount_sum_exactly_100_fen_tamper
 PASSED tests/test_checks.py::test_amount_sum_99_fen_and_101_fen_are_also_caught
 PASSED tests/test_checks.py::test_amount_sum_offsetting_tamper_caught_by_type_subtotal
+PASSED tests/test_checks.py::test_amount_sum_offsetting_same_type_caught_by_row_delta
 PASSED tests/test_checks.py::test_unparsed_source_amount_fails_even_when_sums_match
 PASSED tests/test_checks.py::test_deposit_sum_blank_is_zero_not_an_error
 PASSED tests/test_checks.py::test_unmatched_company_reports_row_and_raw_values
@@ -76,6 +77,9 @@ PASSED tests/test_mapper.py::test_ac1_tamper_one_row_by_100_fen
 PASSED tests/test_mapper.py::test_reconcile_is_idempotent
 PASSED tests/test_mapper.py::test_tenant_isolation
 PASSED tests/test_mapper.py::test_schema_is_not_hardcoded
+PASSED tests/test_offline_demo.py::test_offline_demo_without_database
+PASSED tests/test_offline_demo.py::test_offline_demo_xlsx_dual_columns
+PASSED tests/test_offline_parity.py::test_offline_matches_pg_path
 PASSED tests/test_schema_isolation.py::test_runs_on_configured_schema_not_default
 PASSED tests/test_schema_isolation.py::test_tables_live_only_in_target_schema
 PASSED tests/test_schema_isolation.py::test_child_process_inherits_schema_env
@@ -83,6 +87,7 @@ PASSED tests/test_statement.py::test_summary_sheet_yuan_equals_fen
 PASSED tests/test_statement.py::test_rare_cents_do_not_drift
 PASSED tests/test_statement.py::test_detail_sheet_one_row_per_contract
 PASSED tests/test_statement.py::test_summary_has_reconcile_conclusion
+PASSED tests/test_statement.py::test_detail_fen_columns_are_int_and_sum_matches_summary
 PASSED tests/test_statement.py::test_subtotal_is_pure_int_math
-81 passed in 45.28s
+86 passed in 51.16s
 EXIT=0

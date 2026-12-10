@@ -56,6 +56,18 @@ schema 名只在 app/db/schema.py 的 Settings 里解析一次，连接串通过
 
 端口、schema、DATABASE_URL 都可以随便换：引擎和迁移每次都按当前环境变量重建。
 
+## 离线自证（无需数据库）
+
+不连 PostgreSQL、不联网，也能复现七项检查与对账单：源文件解析、台账行映射、七项检查、xlsx 生成复用生产路径的纯函数，只是把「入库」换成内存映射。
+
+    python -m scripts.offline_demo --source samples/sample_contract_ledger.csv --roster samples/roster.json --as-of 2026-03-15 --out out_offline
+
+期望 stdout 含 `offline status=failed checks=4/7`、`amount_sum source_total_fen=25860050 delta_fen=0`、`check_keys=[contract_count, amount_sum, deposit_sum, unmatched_company, renewal_chain, cross_check, expiring_soon]`，退出码 0；产出 `out_offline/reconcile_report.json` 与 `out_offline/contract_statement.xlsx`。
+
+    python -m pytest tests/test_offline_demo.py -q      # 不设 DATABASE_URL 也能跑
+
+`tests/test_offline_parity.py`（需要库）断言离线结果与 PG 路径逐项一致。
+
 ## 测试
 
     export DATABASE_URL='postgresql+psycopg://user:pass@host:5433/dazi_test'

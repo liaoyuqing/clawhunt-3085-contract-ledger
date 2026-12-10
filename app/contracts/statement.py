@@ -134,7 +134,7 @@ def build_statement_workbook(
     ws2 = wb.create_sheet("明细")
     titles = [
         "行号", "合同编号", "合同类型", "合同状态", "签约主体", "签订日期", "起租日", "止租日",
-        "合同金额(元)", "押金(元)", "金额(分)", "押金(分)", "续签原合同", "对账备注",
+        "金额(分)", "金额(元)", "押金(分)", "押金(元)", "续签原合同", "对账备注",
     ]
     _header(ws2, 1, titles)
     issues_by_row = {}
@@ -156,18 +156,19 @@ def build_statement_workbook(
         ws2.cell(row=idx, column=6, value=c0.signed_on.isoformat() if c0.signed_on else "").border = _BORDER
         ws2.cell(row=idx, column=7, value=c0.period_start.isoformat()).border = _BORDER
         ws2.cell(row=idx, column=8, value=c0.period_end.isoformat()).border = _BORDER
-        _money_cell(ws2, idx, 9, int(c0.amount_fen))
-        _money_cell(ws2, idx, 10, int(c0.deposit_fen))
-        cell = ws2.cell(row=idx, column=11, value=int(c0.amount_fen))
+        # 分列在前：整数分是存储口径，数值单元格可直接 SUM；元列只是 divmod 出来的展示文本
+        cell = ws2.cell(row=idx, column=9, value=int(c0.amount_fen))
         cell.number_format = "#,##0"
         cell.border = _BORDER
-        cell = ws2.cell(row=idx, column=12, value=int(c0.deposit_fen))
+        _money_cell(ws2, idx, 10, int(c0.amount_fen))
+        cell = ws2.cell(row=idx, column=11, value=int(c0.deposit_fen))
         cell.number_format = "#,##0"
         cell.border = _BORDER
+        _money_cell(ws2, idx, 12, int(c0.deposit_fen))
         ws2.cell(row=idx, column=13, value=c0.previous_contract_no or "").border = _BORDER
         note = "；".join(sorted(set(issues_by_row.get(c0.source_row_no, []))))
         ws2.cell(row=idx, column=14, value=note).border = _BORDER
-    for i, w in enumerate([7, 16, 12, 10, 26, 12, 12, 12, 16, 14, 14, 14, 16, 30], start=1):
+    for i, w in enumerate([7, 16, 12, 10, 26, 12, 12, 12, 14, 16, 14, 14, 16, 30], start=1):
         ws2.column_dimensions[get_column_letter(i)].width = w
     ws2.freeze_panes = "A2"
     return wb

@@ -61,7 +61,8 @@ def test_rare_cents_do_not_drift(session, org_id, roster):
     # 0.01 元与 x.05 元这类「分位上带 1/5」的金额最容易在浮点里丢分
     rows, _r, wb = _load(session, org_id)
     ws = wb["明细"]
-    cells = {ws.cell(r, 2).value: (ws.cell(r, 9).value, ws.cell(r, 11).value) for r in range(2, ws.max_row + 1)}
+    # 明细页分列在前：第 9 列=金额(分)、第 10 列=金额(元)；第 11/12 列是押金(分/元)
+    cells = {ws.cell(r, 2).value: (ws.cell(r, 10).value, ws.cell(r, 9).value) for r in range(2, ws.max_row + 1)}
     assert cells["HT-4"] == ("0.01", 1)          # 若元值走 float，0.01 会变成 0.010000000000000002
     assert cells["HT-3"] == ("3600.05", 360005)
     assert cells["HT-2"] == ("8800.00", 880000)
@@ -95,6 +96,26 @@ def test_summary_has_reconcile_conclusion(session, org_id):
         "contract_count", "amount_sum", "deposit_sum", "unmatched_company",
         "renewal_chain", "cross_check", "expiring_soon")]
     assert set(keys) == {c["key"] for c in result.summary["checks"]}
+
+
+def test_detail_fen_columns_are_int_and_sum_matches_summary(session, org_id, roster):
+    """分列是数值单元格，可直接 SUM；元列只是 divmod 出来的展示文本。"""
+    rows, result, wb = _load(session, org_id)
+    ws = wb["明细"]
+    amounts = [ws.cell(r, 9).value for r in range(2, ws.max_row + 1)]
+    deposits = [ws.cell(r, 11).value for r in range(2, ws.max_row + 1)]
+    assert all(isinstance(v, int) for v in amounts + deposits)
+    assert all(ws.cell(r, 9).number_format == "#,##0" for r in range(2, ws.max_row + 1))
+    assert sum(amounts) == result.check("amount_sum").detail["source_total_fen"]
+    assert sum(deposits) == result.check("deposit_sum").detail["source_total_fen"]
+    summary = wb["汇总"]
+    assert summary.cell(9, 5).value == sum(amounts)
+    assert summary.cell(9, 6).value == sum(deposits)
+    # 元列：逐行 Decimal(文本) * 100 == 分整数，且是两位小数字符串
+    for r, amt in zip(range(2, ws.max_row + 1), amounts):
+        text = ws.cell(r, 10).value
+        assert isinstance(text, str) and text.count('.') == 1 and len(text.split('.')[1]) == 2
+        assert Decimal(text) * 100 == amt
 
 
 def test_subtotal_is_pure_int_math(session, org_id, roster):

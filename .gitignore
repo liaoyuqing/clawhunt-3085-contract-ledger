@@ -17,3 +17,8 @@ ROUND5-INSTRUCTIONS.md
 REVIEW-ROUND-5.md
 _handback-3085.txt
 *.log.tmp
+
+ROUND6-INSTRUCTIONS.md
+precheck-v5.json
+precheck-*.json
+ROUND*-INSTRUCTIONS.md
