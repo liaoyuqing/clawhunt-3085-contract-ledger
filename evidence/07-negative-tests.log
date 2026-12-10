@@ -1,19 +1,33 @@
-# 反例（故意改坏）跑法：每个检查先证绿，再把它改坏，必须变红。
-# 命令：TEST_DB_SCHEMA=<非 public> python -m pytest tests/test_checks.py tests/test_mapper.py -q -k "<用例名>"
-# 下面每条都是 tests/ 里真实存在的用例名，-v 时会出现对应 PASSED；改坏前的绿与改坏后的红都在同一个用例里断言。
+# 反例（故意改坏）清单：每个检查先证绿，再把同一份数据改坏，必须变红。
+# 跑法：TEST_DB_SCHEMA=<任意非 public 名> python -m pytest tests -q -v -k "checks or mapper"
+# 跑法（全部）：powershell -ExecutionPolicy Bypass -File scripts/verify_venv.ps1  -> evidence/06-pytest-venv-verify.log 里逐条 PASSED
+# 每一行格式：  用例名 | 改坏方式 -> 期望红（改坏前的绿断言在同一用例内部先执行）
 
-tests/test_checks.py::test_row_count_green_then_one_missing_row        绿：20 行对 20 行；坏：台账少 1 行 -> passed=False + status_delta
-tests/test_checks.py::test_amount_sum_exactly_100_fen_tamper           绿：delta=0；坏：+100 分 -> passed=False, delta_fen=100, row_delta+type_delta
-tests/test_checks.py::test_amount_sum_99_fen_and_101_fen_are_also_caught  坏：+99/+101 分同样判失败（不是只有 100 分才拦）
-tests/test_checks.py::test_amount_sum_offsetting_tamper_caught_by_type_subtotal  坏：两行 +100/-100 总额为 0，按类型小计必须报 type_delta
-tests/test_checks.py::test_unparsed_source_amount_fails_even_when_sums_match     坏：源金额解析失败按 0 计入后合计相等，仍必须判失败并列 unparsed_rows
-tests/test_checks.py::test_renewal_chain_self_link                    坏：prev==本身 -> kind=self_link
-tests/test_checks.py::test_renewal_chain_two_node_cycle               坏：A->B->A -> kind=cycle
-tests/test_checks.py::test_renewal_chain_three_node_cycle             坏：A->B->C->A -> kind=cycle
-tests/test_checks.py::test_renewal_chain_dangling                     坏：prev 指向不存在的编号 -> kind=dangling
-tests/test_checks.py::test_company_name_and_code_disagree_is_not_guessed  坏：名称命中 A、代码命中 B -> 不得硬匹配，报 name_and_code_disagree
-tests/test_checks.py::test_cross_check_contract_company_not_in_roster 坏：履行中合同企业不在名册 -> contracts_not_in_roster 非空
-tests/test_checks.py::test_expiring_soon_boundaries                   边界：as_of 当天 / horizon 当天含 / horizon+1 天不含；severity=info 不拉低 status
-tests/test_mapper.py::test_ac1_tamper_one_row_by_100_fen              端到端：改库第 3 行 +100 分 -> passed=False
-tests/test_mapper.py::test_missing_columns_rejected                   坏：源文件缺必需列 -> SourceFormatError
-tests/test_mapper.py::test_tenant_isolation                           坏：换 org_id 读不到别人批次
+test_row_count_green_then_one_missing_row                  | 台账少 1 行                -> passed=False, kind=status_delta
+test_row_count_by_status_split                             | 同总数但 draft/active 互换   -> passed=False（按状态分组才抓得到）
+test_amount_sum_exactly_100_fen_tamper                     | 第 3 行 880000 -> 880100   -> passed=False, delta_fen=100, row_delta+type_delta
+test_amount_sum_99_fen_and_101_fen_are_also_caught         | +99 分 / +101 分            -> 同样判失败（不是只拦整 100 分）
+test_amount_sum_offsetting_tamper_caught_by_type_subtotal  | 两行 +100 / -100，总额为 0  -> type_delta 两组各 +/-100，passed=False
+test_unparsed_source_amount_fails_even_when_sums_match     | 源金额解析失败被当 0        -> passed=False, unparsed_rows 点名行号
+test_deposit_sum_blank_is_zero_not_an_error                | 押金空单元格                -> 不报错、按 0 计（真实业务常态）
+test_unmatched_company_reports_row_and_raw_values          | 名册里没有这家              -> 问题项含 row_no/raw_company_name/raw_credit_code
+test_company_name_and_code_disagree_is_not_guessed         | 名称命中 A、信用代码命中 B   -> reason=name_and_code_disagree，不猜
+test_company_link_mismatch_when_ledger_points_elsewhere    | 台账 company_id 被改到别家   -> kind=company_link_mismatch
+test_renewal_chain_self_link                               | 续签原合同写自己            -> kind=self_link
+test_renewal_chain_two_node_cycle                          | A->B->A                     -> kind=cycle, cycle_contract_nos=[[A,B]]
+test_renewal_chain_three_node_cycle                        | A->B->C->A                  -> kind=cycle
+test_renewal_chain_dangling                                | 续签原合同不存在            -> kind=dangling
+test_cross_check_member_without_active_contract            | active 会员没有履行中合同    -> active_members_without_contract 非空
+test_cross_check_contract_company_not_in_roster            | 履行中合同企业不在名册      -> contracts_not_in_roster 非空
+test_expiring_soon_boundaries                              | as_of 当天 / horizon 当天 / horizon+1 天 -> 含 / 含 / 不含
+test_expiring_soon_never_fails_the_run                     | 有到期合同                  -> severity=info, passed 恒为 True, status 不变
+test_summary_counts_and_failure_propagation                | 任一 error 级检查红          -> status=failed 并计入 check_passed/check_total
+test_ac1_tamper_one_row_by_100_fen (mapper, 端到端)         | 改库第 3 行 +100 分          -> reconcile 返回 passed=False, delta_fen=100
+test_missing_columns_rejected (mapper)                     | 源文件缺必需列              -> SourceFormatError
+test_reconcile_requires_source_data (mapper)               | 不传源字节                  -> 抛 ValueError（不允许绕过清洗直接对账）
+test_tenant_isolation (mapper)                             | 换 org_id                   -> 读不到别人批次
+test_schema_is_not_hardcoded (mapper)                      | 检查 current_schema()       -> 等于环境变量给的 schema 且不是 public
+test_runs_on_configured_schema_not_default (schema)        | 检查 settings.resolved_schema -> 等于 TEST_DB_SCHEMA
+test_tables_live_only_in_target_schema (schema)            | public 下查 contract__%     -> count=0
+
+# 实测：非默认 schema cl3085_verify_v2（删 venv 重建）-> 80 passed，见 evidence/06-pytest-venv-verify.log
