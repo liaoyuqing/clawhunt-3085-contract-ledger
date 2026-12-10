@@ -1,6 +1,6 @@
-# clean clone 2b8b796a2f2a | run 3 | schema cl3085_final3x
-........................................................................ [ 90%]
-........                                                                 [100%]
+# clean clone 2935e5de0416 | run 3 | schema cl3085_r5
+........................................................................ [ 88%]
+.........                                                                [100%]
 =================================== PASSES ====================================
 =========================== short test summary info ===========================
 PASSED tests/test_amounts.py::test_parse_ok[24000.00-2400000]
@@ -64,6 +64,7 @@ PASSED tests/test_checks.py::test_renewal_chain_three_node_cycle
 PASSED tests/test_checks.py::test_cross_check_green
 PASSED tests/test_checks.py::test_cross_check_member_without_active_contract
 PASSED tests/test_checks.py::test_cross_check_contract_company_not_in_roster
+PASSED tests/test_checks.py::test_cross_check_sample_preseeded_both_lists
 PASSED tests/test_checks.py::test_expiring_soon_boundaries
 PASSED tests/test_checks.py::test_expiring_soon_never_fails_the_run
 PASSED tests/test_checks.py::test_summary_counts_and_failure_propagation
@@ -83,5 +84,5 @@ PASSED tests/test_statement.py::test_rare_cents_do_not_drift
 PASSED tests/test_statement.py::test_detail_sheet_one_row_per_contract
 PASSED tests/test_statement.py::test_summary_has_reconcile_conclusion
 PASSED tests/test_statement.py::test_subtotal_is_pure_int_math
-80 passed in 42.14s
+81 passed in 50.21s
 EXIT=0
