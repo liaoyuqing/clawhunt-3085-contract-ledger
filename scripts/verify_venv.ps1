@@ -1,7 +1,7 @@
 # Rebuild a venv from scratch and run the whole pytest suite under a NON-DEFAULT schema.
 #
 # Usage (Windows PowerShell):
-#   $env:DATABASE_URL="postgresql+psycopg://user:pass@host:5433/dazi_test16"
+#   $env:DATABASE_URL="postgresql+psycopg://user:pass@host:5433/dazi_test"
 #   $env:TEST_DB_SCHEMA="cl3085_verify_a"      # any schema name except public
 #   powershell -ExecutionPolicy Bypass -File scripts/verify_venv.ps1
 #

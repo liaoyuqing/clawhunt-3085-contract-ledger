@@ -20,7 +20,7 @@
     app/services/    用例层
     app/routers/     FastAPI 路由
     migrations/      Alembic（版本号落在业务 schema 内的 alembic_version 表）
-    samples/         虚构样例：20 行台账 CSV + 6 家会员名册
+    samples/         虚构样例：20 行台账 CSV + 6 家会员名册（cross_check 两类清单各预埋 1 条）
     scripts/         run_reconcile.py（命令行跑一次对账并出 xlsx）
     evidence/        真实运行日志与报告快照
     tests/           pytest
@@ -58,7 +58,7 @@ schema 名只在 app/db/schema.py 的 Settings 里解析一次，连接串通过
 
 ## 测试
 
-    export DATABASE_URL='postgresql+psycopg://user:pass@host:5433/dazi_test16'
+    export DATABASE_URL='postgresql+psycopg://user:pass@host:5433/dazi_test'
     export TEST_DB_SCHEMA=cl3085_check      # 任意非 public 的小写名
     python -m scripts.migrate ensure         # 必须先建 schema；pytest 自己不会建
     python -m pytest tests --no-header --schema-check # 结束时写 evidence/06-schema_check.json，schema 不匹配即 exit 1
@@ -73,6 +73,7 @@ schema 名只在 app/db/schema.py 的 Settings 里解析一次，连接串通过
 - 需要库的用例打了 `@pytest.mark.use_db`，conftest 会自动 CREATE SCHEMA IF NOT EXISTS、跑 alembic upgrade head、每个用例 TRUNCATE 本单 5 张表。**只建不删**，不会碰别的 schema。
 - 测试包含故意改坏的反例：AC1 把台账第 3 行金额改大 100 分必须差额 100 分且 passed=false；1/99/101/-100 分边界；两行一加一减掩盖总额时按类型小计必须报出；金额清洗失败被当 0 时仍要判失败。
 - 远端数据库长跑若断连会自动重连：引擎是 QueuePool + `pool_pre_ping=True`（取连接前先探活，池里被服务端掐断的旧连接直接丢弃重建）+ 建连阶段断连类错误退避重试（最多 3 次），`pool_recycle=180` 秒回收旧连接；不需要手动重启进程或重跑。
+- 样例预埋（AC2 的判据在样例层）：`samples/sample_contract_ledger.csv` + `samples/roster.json` 里 cross_check 两类清单各至少 1 条——「有效会员无履行中合同」是雾松商务咨询有限公司（名册有、无合同）；「履行中合同但签约主体不在名册」是 HT-2024-008（未登记服务有限公司（虚构），`91310000TEST0009XZ`）。`tests/test_checks.py::test_cross_check_sample_preseeded_both_lists` 直接断言两张清单都非空，防止以后被改回 0 条。
 
 ## 复跑踩过的坑（真实报错，先看再跑）
 

@@ -1,6 +1,6 @@
 # 反例（故意改坏）清单：每个检查先证绿，再把同一份数据改坏，必须变红。
 # 跑法：TEST_DB_SCHEMA=<任意非 public 名> python -m pytest tests -q -v -k "checks or mapper"
-# 跑法（全部）：powershell -ExecutionPolicy Bypass -File scripts/verify_venv.ps1  -> evidence/06-pytest-venv-verify.log 里逐条 PASSED
+# 跑法（全部）：python -m pytest tests -q -rA  -> evidence/06-pytest-run1.log 里逐条 PASSED
 # 每一行格式：  用例名 | 改坏方式 -> 期望红（改坏前的绿断言在同一用例内部先执行）
 
 test_row_count_green_then_one_missing_row                  | 台账少 1 行                -> passed=False, kind=status_delta
@@ -30,4 +30,5 @@ test_schema_is_not_hardcoded (mapper)                      | 检查 current_sche
 test_runs_on_configured_schema_not_default (schema)        | 检查 settings.resolved_schema -> 等于 TEST_DB_SCHEMA
 test_tables_live_only_in_target_schema (schema)            | public 下查 contract__%     -> count=0
 
-# 实测：非默认 schema cl3085_verify_v2（删 venv 重建）-> 80 passed，见 evidence/06-pytest-venv-verify.log
+# 样例预埋守护（非反例）：test_cross_check_sample_preseeded_both_lists -> 两张清单都非空（雾松 / HT-2024-008）
+# 实测：非默认 schema cl3085_r5（全新 venv）-> 81 passed，见 evidence/06-pytest-run1.log

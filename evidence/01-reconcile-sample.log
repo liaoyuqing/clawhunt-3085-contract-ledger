@@ -1,10 +1,10 @@
-$ DB_SCHEMA=cl3085_ev python -m scripts.run_reconcile --source samples/sample_contract_ledger.csv --as-of 2026-03-15
+$ DB_SCHEMA=cl3085_final3x python -m scripts.run_reconcile --source samples/sample_contract_ledger.csv --as-of 2026-03-15
 exit=3
-schema=cl3085_ev status=failed checks=4/7
+schema=cl3085_final3x status=failed checks=4/7
   contract_count     PASS  issues=0
   amount_sum         PASS  issues=0
   deposit_sum        PASS  issues=0
   unmatched_company  FAIL  issues=4
   renewal_chain      FAIL  issues=3
-  cross_check        FAIL  issues=1
+  cross_check        FAIL  issues=2
   expiring_soon      PASS  issues=0

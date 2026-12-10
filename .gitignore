@@ -11,3 +11,9 @@ Thumbs.db
 out_probe/
 .venv-probe/
 !samples/.gitkeep
+problem.json
+REQUIREMENT.md
+ROUND5-INSTRUCTIONS.md
+REVIEW-ROUND-5.md
+_handback-3085.txt
+*.log.tmp

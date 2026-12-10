@@ -1,7 +1,7 @@
 # 合同台账对账 reconcile() + 对账单 xlsx（S2-IMP-020 / 订单 3085）
 
 仓库：https://github.com/liaoyuqing/clawhunt-3085-contract-ledger （公开）
-main 短提交：3ff2ee0a2a88（本文档提交）—— 数据核对与 xlsx 生成的代码提交是 d7e5780121e9，其后只有文档/正文提交。
+main 短提交：本文档提交（main 头）；样例与测试提交 2935e5de0416；对账与 xlsx 生成的代码提交 d7e5780121e9。
 匿名复验（body 里的每个数字都能在仓库日志里逐字找到）：REST `"private":false`、codeload tar.gz 200、README 与 evidence/*.log 的 raw 均 200。
 
 ## 交付内容
@@ -27,10 +27,10 @@ cell = ws.cell(row=row, column=col, value=fen_to_yuan_str(fen)); cell.number_for
 
 ## 实测结果
 
-- `evidence/06-pytest-run1.log` / `run2` / `run3`：干净 clone（2b8b796a2f2a，代码同 d7e5780121e9）+ 全新 venv + 全新非默认 schema `cl3085_final3x`，`pip install -r requirements.txt` → `python -m scripts.migrate ensure` → `python -m pytest tests -q --schema-check -rA` **连跑 3 次，3 次都 80 passed、`EXIT=0`**。
-- `evidence/06-schema_check.json`：`{"schema": "cl3085_final3x", "alembic": "cba23b83e202", "expected": "cl3085_final3x", "match": true}`；`--schema-check` 在会话结束时读 `current_schema()`，与期望不符就 exit 1。
+- `evidence/06-pytest-run1.log` / `run2` / `run3`：干净 clone（2935e5de0416，代码同 d7e5780121e9，含样例与测试改动）+ 全新 venv + 全新非默认 schema `cl3085_r5`，`pip install -r requirements.txt` → `python -m scripts.migrate ensure` → `python -m pytest tests -q --schema-check -rA` **连跑 3 次，3 次都 81 passed、`EXIT=0`**。
+- `evidence/06-schema_check.json`：`{"schema": "cl3085_r5", "alembic": "cba23b83e202", "expected": "cl3085_r5", "match": true}`；`--schema-check` 在会话结束时读 `current_schema()`，与期望不符就 exit 1。
 - `evidence/07-negative-tests.log`：27 条反例清单（用例名 | 改坏方式 -> 期望红），每个检查先证绿再改坏。
-- `evidence/01-reconcile-sample.log`：虚构 20 行样例跑 CLI，`status=failed checks=4/7`，`unmatched_company` 4 条、`renewal_chain` 3 条、`cross_check` 1 条，其余 4 项 PASS，退出码 3。
+- `evidence/01-reconcile-sample.log`：虚构 20 行样例跑 CLI，`status=failed checks=4/7`，`unmatched_company` 4 条、`renewal_chain` 3 条、`cross_check` 2 条，其余 4 项 PASS，退出码 3。
 - `evidence/03-ac1-tamper-100fen.log`：改坏前 `source_total_fen=25860050 ledger_total_fen=25860050 delta_fen=0`；第 3 行 `HT-2024-002` 由 880000 分改成 880100 分后 `delta_fen=100`、`passed=False`，问题清单同时有 `row_delta`（行 3，+100）与 `type_delta`（membership，+100）。
 - `evidence/04-statement-xlsx-cells.txt`：逐单元格值+类型。汇总页 C9="258600.50"（str）/ E9=25860050（int），C5="200000.00" / E5=20000000，每行元值都由对应整数分精确换算。
 
@@ -43,7 +43,7 @@ cell = ws.cell(row=row, column=col, value=fen_to_yuan_str(fen)); cell.number_for
 
 **AC2 交叉核对两类清单各至少报出 1 条（样例预埋）**
 - 判据：`python -m pytest tests -q -k "cross_check or unmatched_company or renewal_chain"`；样例层面看 `evidence/02-reconcile-summary.md`。
-- 现状（不夸大）：`cross_check` 的「active 会员无履行中合同」样例真有 1 条（雾松商务咨询有限公司）；「有履行中合同却不在名册」样例为 0，由 `test_cross_check_contract_company_not_in_roster` 反例覆盖。未匹配主体 4 条，每行报 `row_no`/`raw_company_name`/`raw_credit_code`；续签链断链 1 条、两节点环 1 组。
+- 样例预埋（两类都在虚构样例里，不靠反例造）：`cross_check` 的「有效会员无履行中合同」1 条（雾松商务咨询有限公司，名册有、无合同）；「履行中合同但签约主体不在名册」1 条（第 9 行 HT-2024-008 未登记服务有限公司（虚构），`91310000TEST0009XZ`）。未匹配主体 4 条，每行报 `row_no`/`raw_company_name`/`raw_credit_code`；续签链断链 1 条、两节点环 1 组。改动理由：原样例只预埋了「会员无履行中合同」一类，另一类为 0 条（只有反例用例），而 AC2 判据是样例各命中至少 1 条；改法是把第 9 行 HT-2024-008 的状态从「已终止」改成「履行中」——行数、金额、押金都不变，其余 6 项检查与对账单明细仍 20 行。`test_cross_check_sample_preseeded_both_lists` 直接对样例断言两张清单都非空。
 - 边界值：自引用（prev==本身）、两节点环、三节点环、指向不存在的合同编号；信用代码命中但名称不一致时不得猜，报 `name_and_code_disagree`。
 - 失败长相：`cross_check` 只有一类清单、问题项缺 `row_no`/原始名称/原始信用代码、或把不一致的企业硬匹配到名册某家。
 
@@ -64,7 +64,7 @@ cell = ws.cell(row=row, column=col, value=fen_to_yuan_str(fen)); cell.number_for
 ## 复跑步骤
 
 ```powershell
-$env:DATABASE_URL="postgresql+psycopg://user:pass@host:5433/dazi_test16"
+$env:DATABASE_URL="postgresql+psycopg://user:pass@host:5433/dazi_test"
 $env:TEST_DB_SCHEMA="cl3085_verify_a"      # 任意非 public 小写名，TEST_DB_SCHEMA 优先于 DB_SCHEMA
 powershell -ExecutionPolicy Bypass -File scripts/verify_venv.ps1   # 新 venv + migrate ensure + pytest --schema-check
 python -m scripts.migrate drop             # 用完只删本 schema，不碰别人的
@@ -81,6 +81,7 @@ uvicorn "app.main:app_factory" --factory --port 8099
 5. `Settings` 有 TEST_DB_SCHEMA 字段却没参与解析，设了仍回落 DB_SCHEMA——上次同类问题就是「非默认 schema 全挂」，已修并由 `test_runs_on_configured_schema_not_default` 守护。
 6. README 原写「pytest 自动建表」是错的，已改为先 `migrate ensure`。
 7. 远端测试库偶发 `Socket is not connected` 断连，加了 connect_timeout/keepalives 与连接重试；仍失败的个别次在 `evidence` 里有记录，没有删。
+8. AC2 的样例原先只预埋了「会员无履行中合同」一类，「履行中合同但主体不在名册」只在反例用例里造；把第 9 行 HT-2024-008 从已终止改为履行中，两类都在样例里命中（行数/金额/押金不变），并加 `test_cross_check_sample_preseeded_both_lists` 守住。
 
 ## 已知风险 / 未做
 
