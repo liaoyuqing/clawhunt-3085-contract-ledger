@@ -1,7 +1,9 @@
 """七项检查的纯函数测试：每个检查项既有绿路径，也有故意改坏的反例。"""
 
 import datetime as dt
+import json
 import uuid
+from pathlib import Path
 
 from app.contracts.checks import (
     CHECK_ORDER,
@@ -15,6 +17,7 @@ from app.contracts.checks import (
     summarize,
 )
 from app.contracts.companies import RosterEntry
+from app.contracts.mapper import ContractLedgerMapper
 
 AS_OF = dt.date(2026, 3, 15)
 C1 = uuid.UUID("11111111-1111-4111-8111-000000000001")
@@ -208,6 +211,25 @@ def test_cross_check_contract_company_not_in_roster():
     assert not r.passed
     assert r.detail["contracts_not_in_roster"][0]["contract_no"] == "HT-B"
     assert r.detail["contracts_not_in_roster"][0]["row_no"] == 9
+
+
+def test_cross_check_sample_preseeded_both_lists():
+    """AC2 的判据是样例本身：两类清单在 samples/ 里各至少预埋 1 条，不能只靠反例造。"""
+    root = Path(__file__).resolve().parents[1]
+    rows = ContractLedgerMapper().parse_source((root / "samples" / "sample_contract_ledger.csv").read_bytes())
+    roster = [
+        RosterEntry(uuid.uuid4(), name, code, status)
+        for name, code, status in json.loads((root / "samples" / "roster.json").read_text(encoding="utf-8"))
+    ]
+    r = check_cross_check(rows, [], roster)
+    assert not r.passed
+    # 清单 1：有效会员没有任何履行中合同（雾松只有名册、没有合同）
+    assert [x["name"] for x in r.detail["active_members_without_contract"]] == ["雾松商务咨询有限公司"]
+    # 清单 2：合同状态为履行中，但签约主体不在会员名册（HT-2024-008）
+    assert [x["contract_no"] for x in r.detail["contracts_not_in_roster"]] == ["HT-2024-008"]
+    assert r.detail["contracts_not_in_roster"][0]["raw_company_name"] == "未登记服务有限公司（虚构）"
+    kinds = {i["kind"] for i in r.issues}
+    assert kinds == {"active_member_without_contract", "contract_company_not_in_roster"}
 
 
 def test_expiring_soon_boundaries():

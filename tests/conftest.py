@@ -66,9 +66,9 @@ def pytest_configure(config):
 
 def _record_schema_check(engine) -> None:
     with engine.connect() as conn:
-        row = conn.execute(text("select current_schema(), current_database()")).one()
+        row = conn.execute(text("select current_schema()")).one()
         rev = conn.execute(text("select version_num from alembic_version")).scalar()
-    SCHEMA_CHECK[0] = json.dumps({"schema": row[0], "database": row[1], "alembic": rev}, ensure_ascii=False)
+    SCHEMA_CHECK[0] = json.dumps({"schema": row[0], "alembic": rev}, ensure_ascii=False)
 
 
 def pytest_sessionfinish(session, exitstatus):
