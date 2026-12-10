@@ -1,5 +1,5 @@
 {
-  "batch_id": "4e4230bb-78ca-4f0e-9fe8-811b0f486df3",
+  "batch_id": "33908751-7754-4a51-b222-4db4ac79bbe4",
   "org_id": "11111111-1111-4111-8111-111111111111",
   "as_of": "2026-03-15",
   "status": "failed",
@@ -63,6 +63,7 @@
         "source_total_fen": 25860150,
         "ledger_total_fen": 25860150,
         "delta_fen": 0,
+        "row_mismatch": 0,
         "by_contract_type": [
           {
             "contract_type": "lease",
@@ -106,6 +107,7 @@
         "source_total_fen": 4570000,
         "ledger_total_fen": 4570000,
         "delta_fen": 0,
+        "row_mismatch": 0,
         "by_contract_type": [
           {
             "contract_type": "lease",
@@ -236,7 +238,7 @@
         "active_members": 5,
         "active_members_without_contract": [
           {
-            "company_id": "b0cf07d3-44d3-4cdb-9a90-aa449334b582",
+            "company_id": "fa60068b-5f5e-470e-9d30-f8f62b2eba70",
             "name": "雾松商务咨询有限公司",
             "credit_code": "91310000TEST0006XF"
           }
@@ -248,7 +250,7 @@
           "row_no": null,
           "contract_no": null,
           "kind": "active_member_without_contract",
-          "company_id": "b0cf07d3-44d3-4cdb-9a90-aa449334b582",
+          "company_id": "fa60068b-5f5e-470e-9d30-f8f62b2eba70",
           "name": "雾松商务咨询有限公司",
           "credit_code": "91310000TEST0006XF"
         }
@@ -342,6 +344,7 @@
           "source_total_fen": 25860150,
           "ledger_total_fen": 25860150,
           "delta_fen": 0,
+          "row_mismatch": 0,
           "by_contract_type": [
             {
               "contract_type": "lease",
@@ -386,6 +389,7 @@
           "source_total_fen": 4570000,
           "ledger_total_fen": 4570000,
           "delta_fen": 0,
+          "row_mismatch": 0,
           "by_contract_type": [
             {
               "contract_type": "lease",
@@ -519,7 +523,7 @@
             "row_no": null,
             "contract_no": null,
             "kind": "active_member_without_contract",
-            "company_id": "b0cf07d3-44d3-4cdb-9a90-aa449334b582",
+            "company_id": "fa60068b-5f5e-470e-9d30-f8f62b2eba70",
             "name": "雾松商务咨询有限公司",
             "credit_code": "91310000TEST0006XF"
           }
@@ -528,7 +532,7 @@
           "active_members": 5,
           "active_members_without_contract": [
             {
-              "company_id": "b0cf07d3-44d3-4cdb-9a90-aa449334b582",
+              "company_id": "fa60068b-5f5e-470e-9d30-f8f62b2eba70",
               "name": "雾松商务咨询有限公司",
               "credit_code": "91310000TEST0006XF"
             }

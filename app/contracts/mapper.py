@@ -175,6 +175,28 @@ class ContractLedgerMapper:
             for c in rows
         ]
 
+    @staticmethod
+    def ledger_rows_from_source(source_rows: list[dict], roster: list) -> list[dict]:
+        """纯函数：按 import_source_file 的映射规则把源行变成台账行（不连库）。
+
+        离线自证与 PG 路径共用同一套映射语义：金额 int() 落分、主体走 match_company；
+        这样离线算出来的检查结果才能和入库后的 reconcile() 对齐。
+        """
+        out = []
+        for r in source_rows:
+            company, _how = match_company(roster, r.get("company_name"), r.get("credit_code"))
+            out.append({
+                "source_row_no": r["row_no"],
+                "contract_no": r["contract_no"],
+                "contract_type": r["contract_type"],
+                "status": r["status"],
+                "amount_fen": int(r["amount_fen"] or 0),
+                "deposit_fen": int(r["deposit_fen"] or 0),
+                "period_end": r["period_end"],
+                "company_id": company.company_id if company else None,
+            })
+        return out
+
     def reconcile(
         self,
         session: Session,

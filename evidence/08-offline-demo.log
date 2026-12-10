@@ -1,0 +1,14 @@
+﻿# 离线自证（不连数据库、不联网；只读 samples/，不设 DATABASE_URL）
+$ python -m scripts.offline_demo --source samples/sample_contract_ledger.csv --roster samples/roster.json --as-of 2026-03-15 --out evidence/out_offline
+offline status=failed checks=4/7 out=evidence/out_offline
+  contract_count     PASS  issues=0
+  amount_sum         PASS  issues=0
+  deposit_sum        PASS  issues=0
+  unmatched_company  FAIL  issues=4
+  renewal_chain      FAIL  issues=3
+  cross_check        FAIL  issues=2
+  expiring_soon      PASS  issues=0
+amount_sum source_total_fen=25860050 delta_fen=0
+check_keys=['contract_count', 'amount_sum', 'deposit_sum', 'unmatched_company', 'renewal_chain', 'cross_check', 'expiring_soon']
+EXIT=0
+

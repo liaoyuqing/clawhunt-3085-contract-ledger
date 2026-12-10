@@ -8,6 +8,7 @@ test_row_count_by_status_split                             | 同总数但 draft/
 test_amount_sum_exactly_100_fen_tamper                     | 第 3 行 880000 -> 880100   -> passed=False, delta_fen=100, row_delta+type_delta
 test_amount_sum_99_fen_and_101_fen_are_also_caught         | +99 分 / +101 分            -> 同样判失败（不是只拦整 100 分）
 test_amount_sum_offsetting_tamper_caught_by_type_subtotal  | 两行 +100 / -100，总额为 0  -> type_delta 两组各 +/-100，passed=False
+test_amount_sum_offsetting_same_type_caught_by_row_delta      | 同类型两行 +100/-100，总额与小计都平 -> row_mismatch=2, passed=False
 test_unparsed_source_amount_fails_even_when_sums_match     | 源金额解析失败被当 0        -> passed=False, unparsed_rows 点名行号
 test_deposit_sum_blank_is_zero_not_an_error                | 押金空单元格                -> 不报错、按 0 计（真实业务常态）
 test_unmatched_company_reports_row_and_raw_values          | 名册里没有这家              -> 问题项含 row_no/raw_company_name/raw_credit_code
@@ -31,4 +32,4 @@ test_runs_on_configured_schema_not_default (schema)        | 检查 settings.res
 test_tables_live_only_in_target_schema (schema)            | public 下查 contract__%     -> count=0
 
 # 样例预埋守护（非反例）：test_cross_check_sample_preseeded_both_lists -> 两张清单都非空（雾松 / HT-2024-008）
-# 实测：非默认 schema cl3085_r5（全新 venv）-> 81 passed，见 evidence/06-pytest-run1.log
+# 实测：非默认 schema cl3085_r6（全新 venv）-> 86 passed，见 evidence/06-pytest-run1.log
